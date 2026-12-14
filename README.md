@@ -1,77 +1,57 @@
-# DeepSeek Harness
+<p align="center">
+  <img src="muse/mark.svg" width="92" alt="Muse Harness">
+</p>
+<h1 align="center">Muse Harness</h1>
+<p align="center"><strong>在桌面、浏览器和终端中，使用 Muse 编写与审查代码。</strong></p>
+<p align="center">
+  <a href="#开始使用">开始使用</a> · <a href="#管理预算">管理预算</a> ·
+  <a href="https://github.com/FelixJiashengFu/muse-harness/releases">下载与校验</a> ·
+  <a href="muse/DEVELOPMENT.md">构建与测试</a> · <a href="UPSTREAM.zh.md">上游说明</a>
+</p>
 
-English | [中文](README.zh.md)
+Muse Harness 是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的独立社区发行版。新对话默认使用 **Muse Ember 1.1**，推理档位为 **Max**。项目保留上游的多模型、多会话、终端、文件编辑、审批、技能、MCP、插件、自动化、子智能体和浏览器工具，并内置了 [Muse Code](https://github.com/FelixJiashengFu/dsh-muse-code) 侧栏。
 
-DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
+本项目由社区维护，与 Meta 和 DeepSeek 官方没有隶属关系。仅在信任的工作区运行智能体，执行、上传或共享文件前请审阅权限请求。[安全说明](SAFETY.zh.md)
 
-It is built on an **everything-is-a-plugin** architecture and powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).
+## 开始使用
 
-Documentation: [https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)
+1. 从 [GitHub Releases](https://github.com/FelixJiashengFu/muse-harness/releases) 选择对应系统的压缩包，对照 SHA-256 后解压。macOS 构建使用本地临时签名，未经 Apple 公证，Windows 构建未使用发布者证书签名。系统可能提示无法验证开发者。
+2. 打开 Muse Harness，使用 [Meta Model API](https://dev.meta.ai/docs/overview) 密钥。在 **设置 → 模型 → Meta** 可修改密钥，或在启动应用前设置环境变量 `META_API_KEY`。主聊天使用 Meta 官方 Responses 接口，账号权限与计费由提供商决定。
+3. 打开项目文件夹。确认输入框旁显示 **Muse Ember 1.1 · Max**，试着问「请概括这个项目的入口和测试方式，先不要修改文件」。模型和推理档位都可以切换，已保存的偏好优先。
+4. 需要原生 Muse Code 会话时，另行安装并登录 [Muse Code CLI](https://muse.meta.ai/)，再点输入区的 **Muse**。侧栏使用本机的 `muse serve`。工具 `muse_open`、`muse_prompt`、`muse_status`、`muse_read`、`muse_interrupt` 和侧栏操作同一个会话。审批仍由你在面板里决定。
 
-## Developer preview
+主聊天可以独立使用，无需安装 Muse Code CLI。主聊天和侧栏各有自己的对话历史与认证，登录 CLI 不会自动把凭据复制到主聊天。
 
-DeepSeek Harness is in _developer preview_ and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+## 管理预算
 
-Review the [safety notice](SAFETY.md) before running the project.
+点击输入框旁的 **金额按钮**，输入美元金额并保存。初始上限 **$10**，支持美分、常用预设、设为 **0** 暂停新调用。关闭上限或重置累计记录均需二次确认。降低上限保留原有花费，重置只影响本地记录，无法撤销服务商账单。
 
-## Run
+- 主聊天、子任务、会话标题等后台模型请求，以及内置 Muse Code 侧栏，按同一数据目录共用一份账本。应用独立使用 `~/.muse-harness`。高级用户可通过 `MUSE_HARNESS_HOME` 指定目录，兼容显式的 `DSH_HOME`。
+- 发出请求前，按本地模型目录中的上下文、输出上限和最高适用单价预留费用。预留不足会提前停止。收到用量后按未缓存输入、缓存、输出分别计算。未返回可核实用量的请求会暂按预留额计入。系统崩溃后遗留的预留也会保守计入。
+- 限额启用时会拦截没有可靠单价的路由。若需使用未定价的自定义服务，可由本人明确关闭上限。关闭上限后，仍累计可估算的调用，并记录未能计价的调用数。
+- 本地估算受模型目录、端点和返回用量限制。第三方中转费、订阅抵扣、阶梯价变化、已经发出的请求、外部程序、独立启动的 CLI、插件直接产生的网络费用不受保证。需要账户级硬限额时，请同时使用服务商的账单控制。
 
-### Run from `npm`
+## 从源码运行
 
-Install `Node.js`, then run:
+安装 Node.js 24.22.3 或满足根目录 `engines` 的版本、pnpm 11.28.5 和本机 C/C++ 构建工具。
 
-```sh
-npx @deepseek-ai/dsh web
+```bash
+git clone https://github.com/FelixJiashengFu/muse-harness.git
+cd muse-harness
+pnpm install --frozen-lockfile
+pnpm run muse:build
+pnpm muse web --port 0
 ```
 
-The command starts the Web UI at `http://127.0.0.1:3080` by default and opens it in the default browser for a local launch. An SSH launch only prints the host URL because the SSH client or editor owns the local forwarded address. Pass `--no-open` to run the server without opening a browser. See [Web UI guide](docs/user/guide/index.md).
+用 `pnpm muse --help` 了解命令，`pnpm muse headless "梳理当前项目"` 可在终端使用。不要把带本地认证参数的 Web 窗口地址分享给别人。
 
-### Run from source
+## 源码与授权
 
-To run from a repository checkout:
+| 组件 | 实现 |
+| --- | --- |
+| 默认模型、工具和主对话 | [基础插件配置](packages/bundle/base/cordis.patch.yml) · [模型适配器](packages/llm/llm-pi-ai) |
+| 原生 Muse 会话 | [Muse Code 与 Rust/Wasm 计价](packages/muse/code) |
+| 并发预算和账本 | [流式请求拦截与 SQLite 事务](packages/muse/budget) |
+| 独立应用 | [桌面](apps/desktop) · [Web](apps/web) · [CLI](apps/cli) |
 
-```sh
-git clone https://github.com/deepseek-ai/deepseek-harness.git
-cd deepseek-harness
-pnpm install
-pnpm run build
-pnpm dsh web
-```
-
-`pnpm run build` prepares the repository artifacts. `pnpm dsh web` uses those built artifacts without rebuilding.
-
-## Community and support
-
-- Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
-- Add the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic to your plugin repository for discoverability.
-- Join <a href="https://discord.gg/4MrtZUhpxg">DeepSeek Harness Discord community</a>.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Development
-
-Start with the [development guide](docs/development.md) and [architecture documentation](docs/architecture.md).
-
-`pnpm run dev:web` builds, serves, and rebuilds client bundles on source edits in one terminal, and `make help` lists the matching Make targets for Web and Desktop; the guide's application commands section owns the full table.
-
-For agents, follow [AGENTS.md](AGENTS.md).
-
-## Citation
-
-```bibtex
-@misc{deepseek-harness2026,
-  title={DeepSeek Harness: Everything is a Plugin},
-  author={DeepSeek-AI},
-  year={2026},
-  publisher={GitHub},
-  howpublished={\url{https://github.com/deepseek-ai/deepseek-harness}},
-}
-```
-
-## License
-
-[MIT](LICENSE)
-
-Third-party dependencies and their licenses are disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+基于 DeepSeek Harness [5cbf6b8](https://github.com/deepseek-ai/deepseek-harness/commit/5cbf6b8d614020bb10f4c1343b0f26c61a40767f) 和 dsh-muse-code [7f31e0d](https://github.com/FelixJiashengFu/dsh-muse-code/commit/7f31e0da597a792c1e49554b15274b6785e7901f) 开发。保留 [MIT 许可](LICENSE)、[Muse Code 许可](packages/muse/code/LICENSE)、[第三方声明](THIRD_PARTY_NOTICES.md) 与 [Liquid Glass 许可](packages/muse/code/vendor/liquid-glass/LICENSE)。内部兼容包名沿用上游作用域，本项目不向该作用域发布 npm 包。

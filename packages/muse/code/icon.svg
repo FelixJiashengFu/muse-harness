@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+<defs><linearGradient id="sky" x1="0.15" y1="0" x2="0.8" y2="1"><stop stop-color="#71D7FF"/><stop offset=".44" stop-color="#38BDF8"/><stop offset="1" stop-color="#148BE5"/></linearGradient></defs>
+<g transform="scale(10.24)"><rect x="2" y="2" width="96" height="96" rx="26" fill="url(#sky)"/>
+<g id="tray-glyph"><path d="M19 72 26 28Q27 20 33 24L52 53 68 27Q74 19 76 29L82 72" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M33 24 52 53 68 27" stroke="#E5F8FF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="52" cy="73" r="6" fill="#FFFFFF"/>
+</g></g></svg>

@@ -1,0 +1,24 @@
+# Muse Harness 开发与验证
+
+独立仓库首次导入的 Git 树为完整的上游快照。上游工作流保存在 `.github/upstream-workflows/`，不会触发其发布与密钥操作。活跃工作流仅为社区版构建可移植应用。
+
+## 构建
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run muse:build
+pnpm run muse:test
+pnpm muse web --port 0
+```
+
+`muse:build` 先构建侧栏和预算界面，再构建 Harness 的所有客户端与服务端，并运行聚合类型检查。Rust 核心使用仓库中的 Wasm，若修改 Rust 源码，在安装 `wasm32-unknown-unknown` 目标后运行 `pnpm --dir packages/muse/code run build:core`。侧栏的历史单独应用代码也保留在原包内。
+
+## 发行
+
+在原生目标系统运行 `pnpm run muse:desktop`。支持 macOS arm64、macOS x64、Windows x64 与 Linux x64。构建器使用工作区锁定的 pnpm JavaScript 入口，生成独立 Electron 运行时，运行官方离线 Host 和 Office 检查，再核对包内 CLI 的版本、主模型和插件配置。结果在 `dist-muse/` 中，校验值与压缩包相邻。社区包不使用 DeepSeek 的签名、官方更新源或上传服务。
+
+手动启动 GitHub Actions 的 **Muse Harness Desktop** 可以选择构建平台。工作流只有读取仓库权限。发布前下载同一提交的全部成功产物并独立核对哈希。不要使用上游的上传命令。
+
+## 跟踪上游
+
+首次导入对应 `deepseek-ai/deepseek-harness@5cbf6b8d614020bb10f4c1343b0f26c61a40767f`。上游源代码更新时，在单独的分支上检出上一次固定版本及目标版本，审阅两者之间的差异，再以 `git diff --binary OLD NEW` 生成补丁。将上游 `.github/workflows/` 的修改映射到本仓库的 `.github/upstream-workflows/`。在上游合并测试通过后更新固定提交和该文档。优先检查 provider 配置、费用事件、客户端槽位、运行时产物和第三方许可。

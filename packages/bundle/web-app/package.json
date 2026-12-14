@@ -63,6 +63,7 @@
     }
   },
   "dependencies": {
+    "@deepseek-ai/dsh-muse-code": "workspace:*",
     "@deepseek-ai/dsh-frame-forwarding": "workspace:*",
     "@deepseek-ai/dsh-cua": "workspace:*",
     "@deepseek-ai/dsh-computer-use": "workspace:*",

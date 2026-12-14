@@ -106,17 +106,18 @@ export function DeepSeekOnboardingDialog(props: DeepSeekOnboardingDialogProps): 
       return assertNever(readiness)
   }
 
-  const row = state.rows.find(candidate =>
+  const muse = explicit ? undefined : state.rows.find(candidate => candidate.entry.provider === 'meta' && candidate.entry.active)
+  const row = muse ?? state.rows.find(candidate =>
     candidate.entry.provider === 'deepseek-official'
     && candidate.entry.settingsNs === 'llm-deepseek'
     && candidate.entry.settingsPath.length === 0)
-  const namespace = state.namespaces.get('llm-deepseek')
+  const namespace = state.namespaces.get(row?.entry.settingsNs ?? 'llm-deepseek')
   /* v8 ignore next 2 -- credential-missing is derived only from this exact joined row. */
   if (row === undefined || namespace === undefined) return null
 
   const editor = (
-    <OnboardingModal title={t('onboardingTitle')}>
-      <p className={styles.description}>{t('onboardingDescription')}</p>
+    <OnboardingModal title={muse ? t('museKeyTitle') : t('onboardingTitle')}>
+      <p className={styles.description}>{muse ? t('museKeyBody') : t('onboardingDescription')}</p>
       <div className={styles.editor}>
         <ProviderEditor
           provider={row.entry.provider}
@@ -140,5 +141,5 @@ export function DeepSeekOnboardingDialog(props: DeepSeekOnboardingDialogProps): 
       </div>
     </OnboardingModal>
   )
-  return apiKey ? editor : renderSlot('settings.models.sign-in', { complete, useApiKey: () => { setApiKey(true) } }, { fallback: editor })
+  return apiKey || muse ? editor : renderSlot('settings.models.sign-in', { complete, useApiKey: () => { setApiKey(true) } }, { fallback: editor })
 }

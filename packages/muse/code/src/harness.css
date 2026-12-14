@@ -1,0 +1,258 @@
+.mh-money,
+.mh-budget {
+  --mh-ink: light-dark(#122a3c, #edf7ff);
+  --mh-paper: light-dark(#fff, #142332);
+  --mh-muted: light-dark(#516669, #b6c9c8);
+  --mh-edge: color-mix(in srgb, var(--mh-ink) 14%, transparent);
+  --mh-accent: light-dark(#0369a1, #7dd3fc);
+  --mh-soft: color-mix(in srgb, var(--mh-accent) 9%, transparent);
+  --mh-alert: light-dark(#aa3032, #ffac99);
+  color: var(--mh-ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.dsw-mc-toggle-wrap .mh-money {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  margin-inline-start: 6px;
+  min-height: 30px;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--mh-accent) 18%, transparent);
+  background: var(--mh-soft);
+  border-radius: 20px;
+  font-weight: 550;
+  color: var(--mh-accent);
+  cursor: pointer;
+  font-size: 12px;
+}
+.mh-money[data-locked='true'] {
+  --mh-accent: var(--mh-alert);
+}
+.mh-money:hover,
+.mh-budget button:hover {
+  filter: brightness(0.94);
+}
+.mh-budget:not([open]) {
+  display: none;
+}
+.mh-budget[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--mh-edge);
+  border-radius: 22px;
+  width: min(442px, calc(100vw - 24px));
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  background: var(--mh-paper);
+  box-shadow: 0 20px 80px #0a2e3226;
+  white-space: normal;
+  font:
+    400 13px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  text-align: start;
+  cursor: default;
+}
+.mh-budget::backdrop {
+  background: rgb(7 21 31 / 0.32);
+  backdrop-filter: blur(6px);
+}
+.mh-budget .mh-inner {
+  padding: 20px 24px;
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+.mh-budget header,
+.mh-budget .mh-actions,
+.mh-budget .mh-split,
+.mh-budget .mh-row,
+.mh-budget .mh-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mh-budget h2,
+.mh-budget p {
+  padding: 0;
+  margin: 0;
+}
+.mh-budget h2 {
+  line-height: 1.4;
+  font-size: 19px;
+  font-weight: 650;
+}
+.mh-budget p,
+.mh-budget summary {
+  color: var(--mh-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.mh-budget p.mh-note,
+.mh-budget .mh-danger {
+  color: var(--mh-alert);
+}
+.mh-budget button {
+  background: transparent;
+  padding: 5px 9px;
+  min-height: 32px;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mh-budget button:focus-visible,
+.mh-money:focus-visible,
+.mh-budget input:focus-visible {
+  outline: 2px solid var(--mh-accent);
+  outline-offset: 2px;
+}
+.mh-budget button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.mh-budget header button {
+  padding: 0;
+  width: 32px;
+  background: var(--mh-soft);
+  font-size: 21px;
+  line-height: 1;
+  color: var(--mh-muted);
+  border-radius: 50%;
+}
+.mh-budget .mh-balance {
+  padding: 14px 16px;
+  background: var(--mh-soft);
+  border-radius: 14px;
+  color: var(--mh-muted);
+  font-size: 12px;
+}
+.mh-budget .mh-total {
+  justify-content: flex-start;
+  align-items: baseline;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.mh-budget .mh-total strong {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--mh-ink);
+  letter-spacing: -0.035em;
+}
+.mh-budget .mh-track {
+  height: 5px;
+  overflow: hidden;
+  background: var(--mh-edge);
+  border-radius: 6px;
+  display: flex;
+  margin: 10px 0;
+}
+.mh-budget .mh-track i {
+  background: var(--mh-accent);
+}
+.mh-budget .mh-track b {
+  background: #d69c4d;
+}
+.mh-budget label {
+  display: block;
+  font-weight: 550;
+}
+.mh-budget .mh-row {
+  position: relative;
+  margin-top: 7px;
+}
+.mh-budget .mh-dollar {
+  position: absolute;
+  left: 12px;
+  color: var(--mh-muted);
+}
+.mh-budget input {
+  flex: 1;
+  width: 0;
+  border: 1px solid var(--mh-edge);
+  background: var(--mh-paper);
+  color: inherit;
+  border-radius: 9px;
+  height: 38px;
+  padding: 5px 10px 5px 26px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+}
+.mh-budget .mh-primary {
+  background: var(--mh-accent);
+  color: var(--mh-paper);
+  height: 38px;
+  padding: 6px 15px;
+  border-radius: 9px;
+}
+.mh-budget .mh-presets {
+  margin-top: 9px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.mh-budget .mh-presets button {
+  border-color: var(--mh-edge);
+  padding-inline: 2px;
+}
+.mh-budget .mh-presets button[aria-pressed='true'] {
+  background: var(--mh-soft);
+  border-color: var(--mh-accent);
+  color: var(--mh-accent);
+}
+.mh-budget button:not(.mh-primary):hover {
+  background: var(--mh-soft);
+}
+.mh-budget .mh-actions {
+  border-top: 1px solid var(--mh-edge);
+  padding-top: 10px;
+  color: var(--mh-muted);
+}
+.mh-budget details {
+  min-width: 0;
+  max-height: 140px;
+  overflow: auto;
+}
+.mh-budget summary {
+  cursor: pointer;
+  color: var(--mh-accent);
+}
+.mh-budget .mh-split {
+  font-size: 12px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.mh-budget details .mh-split {
+  padding: 5px 0;
+}
+@media (max-width: 640px) {
+  .dsw-mc-toggle-wrap .mh-money {
+    padding: 4px 6px;
+    min-width: 30px;
+  }
+  .mh-money span {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .mh-budget .mh-inner {
+    padding: 16px;
+    gap: 12px;
+  }
+  .mh-budget .mh-presets {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

@@ -37,6 +37,7 @@
     }
   },
   "dependencies": {
+    "@deepseek-ai/dsh-muse-budget": "workspace:*",
     "@deepseek-ai/cordis-plugin-timer": "workspace:~",
     "@deepseek-ai/dsh-agent": "workspace:*",
     "@deepseek-ai/dsh-agent-default-model": "workspace:*",

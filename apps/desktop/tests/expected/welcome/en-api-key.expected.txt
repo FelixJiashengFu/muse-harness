@@ -1,5 +1,5 @@
-DeepSeek Harness
-DeepSeek Harness
+Muse Harness
+Muse Harness
 Add an API key to get started
 Configure official DeepSeek models to start using Harness
 Enter API key [password]

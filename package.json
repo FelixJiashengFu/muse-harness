@@ -18,6 +18,10 @@
     "website"
   ],
   "scripts": {
+    "muse": "node apps/cli/lib/bin.js",
+    "muse:build": "pnpm --dir packages/muse/code run build && pnpm run build",
+    "muse:desktop": "pnpm --dir packages/muse/code run build && node muse/package.mjs",
+    "muse:test": "node --test muse/*.test.mjs packages/muse/budget/tests/*.test.mjs && pnpm --dir packages/muse/code test",
     "prepare:primary-runtime": "tsx scripts/primary-runtime/prepare.ts",
     "build": "tsx scripts/build.ts --stage-dsh-docs",
     "build:artifacts": "tsx scripts/build.ts --scope artifacts",
