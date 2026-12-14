@@ -28,7 +28,7 @@ export class CompanionGuard {
 		return { ...native, ...totals, emberReserveUsd:this.#ledger.emberReserveUsd, shared: true, capSource: 'panel', locked,
 			status: locked ? 'locked' : near ? 'near' : 'ok',
 			lockedCode: locked ? 'cap-reached' : null,
-			lockedReason: locked ? '已达到 Muse Harness 花费上限。' : this.#lastError ?? null,
+			lockedReason: totals.lockedReason ?? (locked ? '已达到 Muse Harness 花费上限。' : this.#lastError ?? null),
 			availableUsd: totals.remainingUsd }
 	}
 	evaluate(reserve) {

@@ -20,11 +20,21 @@ pnpm muse web --port 0
 ```sh
 pnpm --dir apps/web exec playwright install chromium
 node muse/verify-web.mjs
+node muse/verify-cli.mjs
 ```
 
 脚本创建一次性用户目录、回环地址上的 Responses 服务和模拟 Muse CLI。检查初次密钥输入、模型及推理档、工具清单、标题与主请求分别记账、原生 MSP 设置、并发预算、前端暂停、精确调整、刷新保留、取消与确认无上限，以及五种宽度。设置 `MUSE_CHROMIUM` 可以指定测试浏览器，`MUSE_SCREENSHOTS` 指向截图输出目录。脚本使用合成数据，不读取用户的登录文件。
 
 默认不启用桌面产品使用统计。桌面应用使用独立的 `muse-harness` 命令和 URI scheme，不替换原版的 `dsh`。把 `MUSE_HARNESS_ONBOARDING` 设为 `deepseek` 可保留原生 DeepSeek 账号的首次登录窗口。该窗口只管理 DeepSeek 凭据。
+
+命令行检查还会发送 ACP 编辑器消息、调用 TypeScript SDK 的两种 profile、验证命令行预算跨进程生效，并用损坏账本确认请求会被拦截。设置 `MUSE_TEST_PYTHON` 为已安装 SDK 依赖的 Python 解释器绝对路径，可以同时验证 Python SDK。设置 `MUSE_CLI` 为 macOS 或 Linux 包内的可执行启动器，可以验证下载包中的命令行与 ACP。
+
+## 模型选择与数据目录
+
+- ACP 默认路由在 `packages/bundle/acp-app/cordis.patch.yml`。ACP 新建会话时会带上完整的提供商、模型和推理等级，编辑器可以在会话内切换。
+- 原有 TypeScript 和 Python SDK 类名保持兼容。无参数新建的高层客户端默认选择 Muse Ember 1.1 Max。Python 进程需要显式指定 `dsh_home` 或 `DSH_HOME`，模型密钥使用 `META_API_KEY`。保留的 `api_key` 和 `base_url` 参数只属于 DeepSeek，请勿用来传入 Meta 密钥。
+- `sdk-minimal` 的未压缩会话记录保存在 `sdk-minimal/sessions/`，避免与主程序的 Zstandard 格式冲突。使用同一个应用数据目录时，预算仍然共用。
+- 用户级指令和技能从独立的 `~/.muse-harness/` 以及共享 `~/.agents/` 加载。项目级的 `.dsh/skills/` 继续有效。兼容解析旧日志里的指令路径，无需读取原版的个人目录。
 
 ## 发行
 

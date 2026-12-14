@@ -17,7 +17,7 @@ import { isAbsolute, resolve } from 'node:path'
 import { Readable, Writable } from 'node:stream'
 import Schema from '@deepseek-ai/schemastery'
 import { brandString } from '@deepseek-ai/dsh-brand'
-import { errorChain } from '@deepseek-ai/dsh-llm'
+import { errorChain, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
 import {
   agent as createAcpAgentApp,
   methods,
@@ -76,6 +76,8 @@ export interface AcpConfig {
   provider?: string
   /** Model name for created agents. */
   model?: string
+  /** Effort requested before an editor makes its own selection. */
+  reasoningEffort?: string
   /** Maximum summaries returned by one session/list page. */
   sessionListPageSize?: number
   /** Runtime-only transport override; production uses stdio. */
@@ -85,6 +87,7 @@ export interface AcpConfig {
 export const Config: Schema<AcpConfig> = Schema.object({
   provider: Schema.string(),
   model: Schema.string(),
+  reasoningEffort: Schema.string(),
   sessionListPageSize: Schema.natural().min(1).default(DEFAULT_SESSION_LIST_PAGE_SIZE),
 })
 
@@ -441,10 +444,11 @@ export function apply(ctx: Context, config: AcpConfig): void {
  * @param config - ACP provider/model configuration.
  * @returns the configured fields only.
  */
-function agentOptions(config: AcpConfig): { provider?: string; model?: string } {
+function agentOptions(config: AcpConfig): { provider?: string; model?: string; reasoningEffort?: ReasoningEffortId } {
   return {
     ...config.provider !== undefined ? { provider: config.provider } : {},
     ...config.model !== undefined ? { model: config.model } : {},
+    ...config.reasoningEffort === undefined ? {} : { reasoningEffort: brandString<ReasoningEffortId>(config.reasoningEffort) },
   }
 }
 

@@ -15,8 +15,11 @@
     - id: acp
       name: '@deepseek-ai/dsh-acp'
       inject: [acpAppStartup]
-      # Inherit the profile model and effort unless the client sends an override.
-      config: {}
+      # ACP constructs AgentOptions directly. Include all three route fields at creation.
+      config:
+        provider: meta
+        model: muse-ember-1.1
+        reasoningEffort: max
 
 - id: hmr
   disabled: true

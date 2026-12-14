@@ -6,6 +6,8 @@
  */
 
 import { randomUUID } from 'node:crypto'
+import { brandString } from '@deepseek-ai/dsh-brand'
+import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm'
 import { resolve } from 'node:path'
 import type { SessionResumeParams } from '@deepseek-ai/dsh-sdk-protocol'
 import type { SessionEvent, TurnEndReason } from '@deepseek-ai/dsh-session'
@@ -40,9 +42,11 @@ export class DeepSeekHarness implements AsyncDisposable {
     // process's cwd, but the wire cwd is resolved again inside the child — a
     // relative value would double-resolve (e.g. `worker` → `worker/worker`).
     this.cwd = resolve(options.cwd ?? options.processCwd ?? process.cwd())
-    this.provider = options.provider ?? 'deepseek-official'
-    this.model = options.model ?? 'deepseek-v4-flash'
-    this.reasoningEffort = options.reasoningEffort
+    this.provider = options.provider ?? (options.model === undefined || options.model.startsWith('muse-') ? 'meta' : 'deepseek-official')
+    this.model = options.model ?? (this.provider === 'meta' ? 'muse-ember-1.1' : 'deepseek-v4-flash')
+    this.reasoningEffort = options.reasoningEffort ?? (this.provider === 'meta' && this.model === 'muse-ember-1.1'
+      ? brandString<ReasoningEffortId>('max')
+      : undefined)
     this.maxTokens = options.maxTokens
     this.approvalRequests = options.approvalRequests
   }

@@ -187,3 +187,28 @@ test('usage without a valid final report stays reserved; resetting never grants 
   assert.equal(db.snapshot().locked, true)
   assert.equal(db.snapshot().uncertainUsd, 0.1)
 })
+
+test('a broken ledger leaves a live deny-only budget in Cordis instead of removing the interceptor', async (t) => {
+  const f = fixture(t)
+  const path = join(f.root, 'muse-spend.sqlite')
+  writeFileSync(path, 'corrupt')
+  const { apply } = await import('../index.js')
+  const services = new Map(),
+    handlers = new Map()
+  apply({
+    dshHomePath: () => f.root,
+    provide: (id, svc) => services.set(id, svc),
+    on: (name, fn) => handlers.set(name, fn),
+    logger: { warn() {} },
+  })
+  const db = services.get('museBudget')
+  assert.equal(db.snapshot().fault, true)
+  assert.equal(db.snapshot().locked, true)
+  assert.throws(() => db.setCap(null), /账本/)
+  assert.throws(() => db.reset(), /账本/)
+  const result = await collect(
+    handlers.get('llm/stream')(route, () => assert.fail('unexpected network dispatch')),
+  )
+  assert.equal(result[0].reason.failure.code, 'MUSE_BUDGET')
+  handlers.get('dispose')()
+})

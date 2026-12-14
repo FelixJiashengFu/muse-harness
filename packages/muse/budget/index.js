@@ -63,8 +63,47 @@ export async function* guardStream(db, options, next) {
   }
 }
 
+// The host can keep running after a plugin fails to initialize. A damaged or
+// inaccessible ledger must therefore leave the interceptor in place.
+function openBudget(ctx) {
+  const home = ctx.dshHomePath()
+  try {
+    return new Ledger(home)
+  } catch (error) {
+    const message =
+      '无法读取本地预算账本 muse-spend.sqlite。已暂停请求。请保留原文件，检查数据目录和文件权限后重启。'
+    ctx.logger?.warn?.('Muse Harness: spending unavailable (%s)', error.code ?? error.name)
+    const reject = () => {
+      throw new BudgetError(message)
+    }
+    return {
+      home,
+      hold: reject,
+      setCap: reject,
+      reset: reject,
+      subscribe: () => () => {},
+      close() {},
+      snapshot: () => ({
+        fault: true,
+        locked: true,
+        lockedReason: message,
+        capUsd: 0,
+        remainingUsd: 0,
+        spentUsd: 0,
+        heldUsd: 0,
+        uncertainUsd: 0,
+        estimatedUsd: 0,
+        active: 0,
+        calls: 0,
+        unpriced: 0,
+        breakdown: [],
+        since: 0,
+      }),
+    }
+  }
+}
 export function apply(ctx) {
-  const db = new Ledger(ctx.dshHomePath())
+  const db = openBudget(ctx)
   ctx.provide('museBudget', db)
   ctx.on('llm/stream', (options, next) => guardStream(db, options, next))
   ctx.on('dispose', () => db.close())

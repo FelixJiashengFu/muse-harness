@@ -14,15 +14,15 @@ from .models import CommandExecution, JsonObject, Notification, ResumeSessionOpt
 class DeepSeekHarnessConfig:
     """Configuration for launching the local DeepSeek Harness SDK runtime.
 
-    The runtime inherits the caller's environment by default, so existing
-    DEEPSEEK_API_KEY and DEEPSEEK_BASE_URL settings keep working. Use ``env`` to
-    intentionally override or inject variables for a subprocess.
+    Muse Harness uses META_API_KEY with Ember Max by default. The legacy
+    api_key and base_url arguments remain scoped to DeepSeek. Use env to
+    inject provider-specific variables for the subprocess.
     These values are startup input, not a live Session state mirror; Session
     commands do not rewrite this object.
     """
 
-    provider: str = "deepseek-official"
-    model: str = "deepseek-v4-flash"
+    provider: str = ""
+    model: str = ""
     reasoning_effort: str | None = None
     max_tokens: int | None = None
     cwd: str | None = None
@@ -39,6 +39,17 @@ class DeepSeekHarnessConfig:
     api_key: str | None = None
     on_user_question: UserQuestionHandler | None = None
     approval_requests: bool = False
+
+    def __post_init__(self) -> None:
+        """Preserve explicit routes and use Ember Max for a fresh client."""
+        if not self.provider:
+            legacy = self.base_url is not None or self.api_key is not None
+            use_muse = self.model.startswith("muse-") or (not self.model and not legacy)
+            self.provider = "meta" if use_muse else "deepseek-official"
+        if not self.model:
+            self.model = "muse-ember-1.1" if self.provider == "meta" else "deepseek-v4-flash"
+        if self.reasoning_effort is None and self.provider == "meta" and self.model == "muse-ember-1.1":
+            self.reasoning_effort = "max"
 
 
 @dataclass(slots=True)

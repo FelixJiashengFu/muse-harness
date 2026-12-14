@@ -22,3 +22,11 @@ test('shipped profiles select Ember/max, meter streams and offer the native comp
   assert.ok(base.includes("name: '@deepseek-ai/dsh-muse-budget'"))
   assert.ok(read('packages/bundle/web-app/cordis.patch.yml').includes("name: '@deepseek-ai/dsh-muse-code'"))
 })
+
+test('ACP explicitly passes the initial model to editor sessions; standalone profiles meter their routes', () => {
+  const acp = read('packages/bundle/acp-app/cordis.patch.yml')
+  assert.ok(/provider: meta\s+model: muse-ember-1\.1\s+reasoningEffort: max/.test(acp))
+  const minimal = read('packages/bundle/sdk-minimal/cordis.patch.yml')
+  assert.ok(minimal.includes('id: muse-budget'))
+  assert.ok(minimal.includes('apiKeyEnv: META_API_KEY'))
+})

@@ -3,6 +3,8 @@ import { BASE, get, post, store, useSnapshot } from './store'
 import { Icon } from './icons'
 
 type Snapshot = {
+  fault?: boolean
+  lockedReason?: string
   spentUsd: number
   capUsd: number | null
   heldUsd: number
@@ -184,7 +186,21 @@ export function HarnessBudget({ value, inline = false }: { value: Snapshot; inli
   }
   const ratio = cap === null || cap === 0 ? 0 : Math.min(100, (used * 100) / cap)
   const reserve = cap === null || cap === 0 ? 0 : Math.min(100 - ratio, (held * 100) / cap)
-  const contents = (
+  const contents = value.fault ? (
+    <section className="mh-inner">
+      <header>
+        <h2>{t.title}</h2>
+        {!inline && (
+          <button type="button" aria-label={t.close} onClick={() => modal.current?.close()}>
+            ×
+          </button>
+        )}
+      </header>
+      <p className="mh-note" role="alert">
+        {value.lockedReason ?? t.read}
+      </p>
+    </section>
+  ) : (
     <section className="mh-inner">
       <header>
         <h2>{t.title}</h2>

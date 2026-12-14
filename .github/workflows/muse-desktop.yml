@@ -26,9 +26,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     env:
-      DSH_GATE_CONCURRENCY: '2'
+      # Avoid overlapping the two large TypeScript programs on the smaller Apple Silicon runners.
+      DSH_GATE_CONCURRENCY: ${{ matrix.target == 'mac-arm64' && '1' || '2' }}
       DSH_TYPESCRIPT_COMPILER: typescript7
-      GOMEMLIMIT: 3500MiB
+      GOMEMLIMIT: ${{ matrix.target == 'mac-arm64' && '4600MiB' || '5200MiB' }}
       GOMAXPROCS: '3'
       LEFTHOOK: '0'
       NODE_OPTIONS: --max-old-space-size=5120

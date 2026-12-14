@@ -59,7 +59,7 @@ pnpm run muse:build
 pnpm muse web --port 0
 ```
 
-用 `pnpm muse --help` 了解命令，`pnpm muse headless "梳理当前项目"` 可在终端使用。不要把带本地认证参数的 Web 窗口地址分享给别人。
+需要编辑器或 SDK 接入时，参阅 [ACP 与 SDK 默认设置](muse/DEVELOPMENT.md#模型选择与数据目录)。用 `pnpm muse --help` 了解命令，`pnpm muse headless "梳理当前项目"` 可在终端使用。不要把带本地认证参数的 Web 窗口地址分享给别人。
 
 ## 源码与授权
 

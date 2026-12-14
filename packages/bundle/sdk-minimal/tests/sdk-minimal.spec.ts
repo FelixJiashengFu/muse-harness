@@ -46,6 +46,8 @@ describe('dsh-sdk-minimal bundle', () => {
       ['terminal-pwsh', '@deepseek-ai/dsh-terminal-bash'],
       ['timer', '@deepseek-ai/cordis-plugin-timer'],
       ['llm', '@deepseek-ai/dsh-llm'],
+      ['muse-budget', '@deepseek-ai/dsh-muse-budget'],
+      ['llm-pi-ai', '@deepseek-ai/dsh-llm-pi-ai'],
       ['session', '@deepseek-ai/dsh-session-store'],
       ['session-title', '@deepseek-ai/dsh-session-title'],
       ['system-prompt', '@deepseek-ai/dsh-system-prompt'],
