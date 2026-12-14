@@ -1,5 +1,8 @@
 name: Muse Harness Desktop
 on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/muse-desktop.yml"]
   workflow_dispatch:
     inputs:
       platform:
@@ -33,7 +36,8 @@ jobs:
       - name: Select target
         id: target
         shell: bash
-        run: echo 'enabled=${{ inputs.platform == 'all' || inputs.platform == matrix.target }}' >> "$GITHUB_OUTPUT"
+        run: |
+          echo "enabled=${{ github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == matrix.target }}" >> "$GITHUB_OUTPUT"
       - if: steps.target.outputs.enabled == 'true'
         uses: actions/checkout@v6
         with:
