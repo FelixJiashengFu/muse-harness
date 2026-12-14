@@ -105,6 +105,7 @@ if (loaded !== undefined) {
 		check('apply 可执行', false, String(error?.message ?? error))
 	}
 
+	check('全局花费上限可从设置打开', slotEntries.some(e => e.name === 'settings.section' && e.id === 'muse-budget'))
 	const toggleEntry = slotEntries.find((entry) => entry.name === 'conversation.input.left')
 	check('注册 conversation.input.left 开关', toggleEntry !== undefined && typeof toggleEntry.component === 'function')
 	const panelEntry = slotEntries.find((entry) => entry.name === 'sidebar.right.pane.tab' && entry.key === 'muse-code')

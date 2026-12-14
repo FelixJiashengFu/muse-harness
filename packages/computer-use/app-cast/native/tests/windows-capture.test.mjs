@@ -35,7 +35,7 @@ test('a visible cast reports its window, redraws during resizing, settles at the
   const fixture = join(dir, 'source.exe')
   let source, helper, receiver, addon
   try {
-    execFileSync('cl.exe', ['/nologo', '/EHsc', '/std:c++17', path('window-source.cpp'), '/Fe' + fixture,
+    execFileSync('cl.exe', ['/nologo', '/EHsc', '/std:c++20', path('window-source.cpp'), '/Fe' + fixture,
       '/link', 'user32.lib', 'dxgi.lib'], { cwd: dir, stdio: 'inherit' })
     let identity, destroyed = false, hidden = false
     source = launch(fixture, message => {

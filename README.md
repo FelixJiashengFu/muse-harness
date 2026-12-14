@@ -13,6 +13,11 @@ Muse Harness 是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepsee
 
 本项目由社区维护，与 Meta 和 DeepSeek 官方没有隶属关系。仅在信任的工作区运行智能体，执行、上传或共享文件前请审阅权限请求。[安全说明](SAFETY.zh.md)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="muse/images/dark.png">
+  <img src="muse/images/home.png" alt="天蓝色 Muse Harness 主界面，初始预算 10 美元，默认模型 Muse Ember 1.1，Max 推理">
+</picture>
+
 ## 开始使用
 
 1. 从 [GitHub Releases](https://github.com/FelixJiashengFu/muse-harness/releases) 选择对应系统的压缩包，对照 SHA-256 后解压。macOS 构建使用本地临时签名，未经 Apple 公证，Windows 构建未使用发布者证书签名。系统可能提示无法验证开发者。
@@ -22,14 +27,25 @@ Muse Harness 是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepsee
 
 主聊天可以独立使用，无需安装 Muse Code CLI。主聊天和侧栏各有自己的对话历史与认证，登录 CLI 不会自动把凭据复制到主聊天。
 
+<img src="muse/images/companion.png" alt="主会话与原生 Muse Code 会话并排显示，共享 12.34 美元预算">
+
+*截图来自独立测试配置，演示请求由本地模拟接口和模拟 Muse CLI 响应。*
+
 ## 管理预算
 
-点击输入框旁的 **金额按钮**，输入美元金额并保存。初始上限 **$10**，支持美分、常用预设、设为 **0** 暂停新调用。关闭上限或重置累计记录均需二次确认。降低上限保留原有花费，重置只影响本地记录，无法撤销服务商账单。
+进入 **设置 → 花费上限** 或点击输入框旁的 **金额按钮**，输入美元金额并保存。初始上限 **$10**，支持美分、常用预设、设为 **0** 暂停新调用。关闭上限或重置累计记录均需二次确认。降低上限保留原有花费，重置只影响本地记录，无法撤销服务商账单。
 
 - 主聊天、子任务、会话标题等后台模型请求，以及内置 Muse Code 侧栏，按同一数据目录共用一份账本。应用独立使用 `~/.muse-harness`。高级用户可通过 `MUSE_HARNESS_HOME` 指定目录，兼容显式的 `DSH_HOME`。
 - 发出请求前，按本地模型目录中的上下文、输出上限和最高适用单价预留费用。预留不足会提前停止。收到用量后按未缓存输入、缓存、输出分别计算。未返回可核实用量的请求会暂按预留额计入。系统崩溃后遗留的预留也会保守计入。
 - 限额启用时会拦截没有可靠单价的路由。若需使用未定价的自定义服务，可由本人明确关闭上限。关闭上限后，仍累计可估算的调用，并记录未能计价的调用数。
 - 本地估算受模型目录、端点和返回用量限制。第三方中转费、订阅抵扣、阶梯价变化、已经发出的请求、外部程序、独立启动的 CLI、插件直接产生的网络费用不受保证。需要账户级硬限额时，请同时使用服务商的账单控制。
+
+<p>
+  <img width="71%" src="muse/images/settings.png" alt="设置中的花费上限、可用余额、预留费用和重置选项">
+  <img width="21%" src="muse/images/compact.png" alt="小屏幕上的深色模式预算对话框">
+</p>
+
+当前内置的 Ember 1.1 目录按完整上下文和最大输出预留约 **0.257 美元**，实际使用金额在调用结束后计算。极低的上限可能连一条新消息都无法发送。查看 [Meta 的官方价格](https://dev.meta.ai/products/meta-model-api) 与设置中显示的预留金额，再决定使用哪个上限。
 
 ## 从源码运行
 

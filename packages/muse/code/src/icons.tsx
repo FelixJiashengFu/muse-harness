@@ -34,8 +34,8 @@ export function Icon({ name, size = 16 }: { name: IconName, size?: number }) {
 export function Mark() {
 	return <span aria-hidden={true} className="mc-mark">
 		<svg viewBox="0 0 24 24" fill="none" width="100%" height="100%">
-			<path d="M5 18V6l7 7 7-7v12" stroke="white" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"/>
-			<circle cx="19" cy="18" r="1.7" fill="white" />
+			<path d="M4.5 17.5 6.5 6 12 13 17.5 6 19.5 17.5" stroke="white" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"/>
+			<circle cx="12" cy="17.5" r="1.4" fill="white" />
 		</svg>
 	</span>
 }
@@ -46,11 +46,11 @@ export function Wave() {
 	return <svg aria-hidden={true} className="mc-wave" viewBox="0 0 320 96" fill="none">
 		<defs>
 			<linearGradient id={id}>
-				<stop stopColor="#5266ff" stopOpacity="0"/>
-				<stop offset=".32" stopColor="#756aff"/>
-				<stop offset=".55" stopColor="#3489ff"/>
-				<stop offset=".73" stopColor="#0ebacb"/>
-				<stop offset="1" stopColor="#0ebacb" stopOpacity="0"/>
+				<stop stopColor="#2B8AE8" stopOpacity="0"/>
+				<stop offset=".32" stopColor="#228FE9"/>
+				<stop offset=".55" stopColor="#38BDF8"/>
+				<stop offset=".73" stopColor="#57CDEB"/>
+				<stop offset="1" stopColor="#57CDEB" stopOpacity="0"/>
 			</linearGradient>
 		</defs>
 		<g stroke={'url(#' + id + ')'} strokeWidth=".9">

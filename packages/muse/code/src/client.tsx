@@ -9,7 +9,7 @@ import { Panel } from './panel'
 import utilitiesCss from './glass-utilities.css'
 import CSS from './panel.css'
 import HarnessCSS from './harness.css'
-import { HarnessBudget } from './harness-budget'
+import { HarnessBudget, BudgetSettings, budgetLabel } from './harness-budget'
 
 const SEAT = 'conversation.input.left'
 const ENTRY_ID = 'dsh-muse-code-toggle'
@@ -21,8 +21,8 @@ const STYLE_ID = 'dsh-muse-code/panel.css'
 function Glyph() {
 	return (
 		<svg width={14} height={14} viewBox="0 0 16 16" aria-hidden={true} fill="none">
-			<path d="M2.6 13V4.2c0-.7.8-1 1.3-.55L8 7.9l4.1-4.25c.5-.52 1.3-.15 1.3.55V13" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
-			<circle cx={13.1} cy={12.4} r={1.2} fill="currentColor" />
+			<path d="M2 13 3.6 3 8 9.3 12.4 3 14 13" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+			<circle cx={8} cy={12.9} r={1.2} fill="currentColor" />
 		</svg>
 	)
 }
@@ -157,6 +157,13 @@ export function apply(ctx: any) {
 		store.source?.close()
 		store.source = undefined
 	}, 'muse-code sse')
+
+	ctx.slots.inject('settings.section', () => ctx.slots.register({
+		name: 'settings.section',
+		id: 'muse-budget',
+		order: 12,
+		label: budgetLabel
+	}, BudgetSettings))
 
 	ctx.slots.inject(SEAT, () => ctx.slots.register({
 		name: SEAT,

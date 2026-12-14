@@ -13,6 +13,19 @@ pnpm muse web --port 0
 
 `muse:build` 先构建侧栏和预算界面，再构建 Harness 的所有客户端与服务端，并运行聚合类型检查。Rust 核心使用仓库中的 Wasm，若修改 Rust 源码，在安装 `wasm32-unknown-unknown` 目标后运行 `pnpm --dir packages/muse/code run build:core`。侧栏的历史单独应用代码也保留在原包内。
 
+## 离线验证
+
+在已构建的 macOS 或 Linux 工作区运行以下命令。浏览器安装需要联网，验证脚本不会向付费模型发请求。
+
+```sh
+pnpm --dir apps/web exec playwright install chromium
+node muse/verify-web.mjs
+```
+
+脚本创建一次性用户目录、回环地址上的 Responses 服务和模拟 Muse CLI。检查初次密钥输入、模型及推理档、工具清单、标题与主请求分别记账、原生 MSP 设置、并发预算、前端暂停、精确调整、刷新保留、取消与确认无上限，以及五种宽度。设置 `MUSE_CHROMIUM` 可以指定测试浏览器，`MUSE_SCREENSHOTS` 指向截图输出目录。脚本使用合成数据，不读取用户的登录文件。
+
+默认不启用桌面产品使用统计。桌面应用使用独立的 `muse-harness` 命令和 URI scheme，不替换原版的 `dsh`。把 `MUSE_HARNESS_ONBOARDING` 设为 `deepseek` 可保留原生 DeepSeek 账号的首次登录窗口。该窗口只管理 DeepSeek 凭据。
+
 ## 发行
 
 在原生目标系统运行 `pnpm run muse:desktop`。支持 macOS arm64、macOS x64、Windows x64 与 Linux x64。构建器使用工作区锁定的 pnpm JavaScript 入口，生成独立 Electron 运行时，运行官方离线 Host 和 Office 检查，再核对包内 CLI 的版本、主模型和插件配置。结果在 `dist-muse/` 中，校验值与压缩包相邻。社区包不使用 DeepSeek 的签名、官方更新源或上传服务。

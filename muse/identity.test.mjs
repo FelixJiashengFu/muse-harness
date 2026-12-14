@@ -36,3 +36,15 @@ test('Web, desktop, companion, hero and tray all use the sky blue mark', () => {
     assert.ok(src(path).includes('#38BDF8'), path)
   }
 })
+test('runtime metadata owns its Electron user profile, independently of npm package scopes', () => {
+  const cfg = src('apps/desktop/scripts/electron-builder-config.mjs')
+  assert.ok(/extraMetadata:\s*\{\s*name: 'muse-harness',\s*productName: 'Muse Harness'/.test(cfg))
+})
+test('Windows owns its own shell registration and uninstall data root', () => {
+  const uninstaller = src('apps/desktop/installer/uninstall.nsh')
+  assert.ok(uninstaller.includes('Software\\MuseHarness\\Command'))
+  assert.ok(uninstaller.includes('Classes\\muse-harness'))
+  assert.ok(src('apps/desktop/scripts/command-path.ps1').includes('Software\\MuseHarness\\Command'))
+  assert.ok(src('apps/desktop/installer/uninstall-data.h').includes('~/.muse-harness'))
+  assert.ok(!uninstaller.includes('ReadEnvStr $UnHome DSH_HOME'))
+})

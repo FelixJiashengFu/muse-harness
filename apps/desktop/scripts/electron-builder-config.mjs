@@ -118,7 +118,11 @@ export function createElectronBuilderConfig(
   return {
     appId,
     protocols: [{ name: 'Muse Harness', schemes: ['muse-harness'] }],
+    // Electron selects its Chromium profile using the packaged manifest.
+    // The file name and bundle identifier alone do not separate userData.
     extraMetadata: {
+      name: 'muse-harness',
+      productName: 'Muse Harness',
       dshDesktopAppId: appId,
       dshDesktopUpdateChannel: update?.channel ?? resolveDesktopUpdateChannel(env),
       ...(policy === undefined ? {} : { dshMandatoryUpdatePolicy: policy }),

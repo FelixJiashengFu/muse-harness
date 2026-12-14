@@ -67,7 +67,7 @@
 .mc-head { padding: 12px var(--pad) 8px; flex: none; }
 .mc-mark {
 	display: inline-flex; flex: none; width: 26px; height: 26px; padding: 1px; border-radius: 8px;
-	background: linear-gradient(130deg, #6b58ed 2%, #3968ed 42%, #10b5bf 100%);
+	background: linear-gradient(130deg, #71D7FF 2%, #38BDF8 44%, #148BE5 100%);
 }
 .mc-head strong { font-size: 15px; font-weight: 670; letter-spacing: -.025em; white-space: nowrap; }
 .mc-root .mc-settings-btn { margin-left: auto; margin-right: -7px; font-size: 12px; color: var(--muted); }

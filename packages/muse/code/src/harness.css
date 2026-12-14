@@ -36,7 +36,7 @@
 .mh-budget button:hover {
   filter: brightness(0.94);
 }
-.mh-budget:not([open]) {
+dialog.mh-budget:not([open]) {
   display: none;
 }
 .mh-budget[open] {
@@ -255,4 +255,18 @@
   .mh-budget .mh-presets {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+.mh-settings {
+  width: min(620px, 100%);
+  margin-inline: auto;
+  white-space: normal;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.mh-settings .mh-inner {
+  padding: 16px 8px;
+}
+.mh-settings .mh-split {
+  gap: 12px;
 }

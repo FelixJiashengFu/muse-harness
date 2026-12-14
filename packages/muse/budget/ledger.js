@@ -105,6 +105,7 @@ export class Ledger {
   #db
   #listeners = new Set()
   constructor(home) {
+    this.emberReserveUsd = reserve(quote({ provider: 'meta', model: 'muse-ember-1.1' }))
     this.home = home
     mkdirSync(home, { recursive: true, mode: 0o700 })
     const file = join(home, 'muse-spend.sqlite')

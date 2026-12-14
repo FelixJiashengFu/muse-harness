@@ -25,7 +25,7 @@ export class CompanionGuard {
 		const totals = this.#ledger.snapshot()
 		const locked = totals.capUsd !== null && totals.spentUsd >= totals.capUsd
 		const near = totals.capUsd !== null && totals.remainingUsd < totals.capUsd * this.#near
-		return { ...native, ...totals, shared: true, capSource: 'panel', locked,
+		return { ...native, ...totals, emberReserveUsd:this.#ledger.emberReserveUsd, shared: true, capSource: 'panel', locked,
 			status: locked ? 'locked' : near ? 'near' : 'ok',
 			lockedCode: locked ? 'cap-reached' : null,
 			lockedReason: locked ? '已达到 Muse Harness 花费上限。' : this.#lastError ?? null,
