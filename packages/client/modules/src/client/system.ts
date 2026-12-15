@@ -250,6 +250,22 @@ export class ClientModuleSystem implements ClientModuleLoader {
    * twice without invalidation. A rejected registration registers nothing.
    */
   private register(registration: ClientBundleRegistration): void {
+    // Some older standalone clients register only { factory }. Bind that form
+    // exclusively to a unique, single-resource request from this loader. A
+    // batch cannot identify an owner, so use the ordinary per-entry fallback.
+    if (registration.id === undefined) {
+      const url = this.mainRealm.currentPageBundle()
+      if (!url || typeof registration.factory !== 'function' || Object.keys(registration).length !== 1) return
+      let owner: string | undefined
+      for (const row of this.graphRows.values()) {
+        const current = this.reloadTargets.get(row.id)?.url ?? row.url
+        if (current !== url && row.initialUrl !== url) continue
+        if (current !== url || row.isolation.script || owner !== undefined) return
+        owner = row.id
+      }
+      if (owner === undefined) return
+      registration = { id: owner, factory: registration.factory }
+    }
     const ownerId = registration.id
     if (registration.chunk !== undefined && !CLIENT_CHUNK_FILE.test(registration.chunk)) {
       throw new Error(`client-modules: invalid package-local chunk ${JSON.stringify(registration.chunk)}`)

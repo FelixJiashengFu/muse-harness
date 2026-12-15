@@ -47,6 +47,7 @@ jobs:
         run: |
           pnpm --dir apps/web exec playwright install --with-deps --only-shell chromium
           pnpm exec vitest run --maxWorkers=2 packages/api/workspace-controller/tests/ apps/web/tests/app-icons.spec.ts apps/desktop/tests/tray-icon.spec.ts apps/desktop/tests/package-target-stages.spec.ts
+          pnpm exec vitest run --maxWorkers=2 packages/client/modules/tests/main-realm.client.spec.ts scripts/cua-helper/muse.spec.ts scripts/cua-helper/payload.spec.ts scripts/cua-helper/package.spec.ts
           pnpm exec vitest run --config vitest.web.config.ts apps/web/tests/pwa-manifest.e2e.ts apps/web/tests/public-mount.e2e.ts
           pnpm exec vitest run --config vitest.web.config.ts apps/web/tests/default-workspace.e2e.ts -t "reports a startup directory conflict"
           node muse/verify-web.mjs

@@ -25,10 +25,10 @@ DSH 内置了自动电脑操作功能，默认关闭。如果想把这项能力�
 在 **macOS** 上，打开**自动电脑操作**插件详情页，在**系统权限**下依次授予两项权限：
 
 1. 点击**辅助功能**旁的**申请权限**。
-2. 在系统设置中，找到提示中显示的辅助程序（发行版为 `DSH Computer Use.app`，源码构建为 `DSH Computer Use Dev.app`），打开对应的开关。如果列表中没有该程序，请先将它拖入列表。
+2. 在系统设置中，找到提示中显示的辅助程序（发行版为 `Muse Computer Use.app`，源码构建为 `Muse Computer Use Dev.app`），打开对应的开关。如果列表中没有该程序，请先将它拖入列表。
 3. 重复以上步骤，授予**屏幕录制**权限。返回插件详情页，确认两项权限均显示**已允许**。
 
-![申请两项权限，在系统设置中允许 DSH Computer Use 访问，然后返回插件详情页确认授权状态](computer-use-mac-permissions.zh.png)
+![申请两项权限，在系统设置中允许 Muse Computer Use 访问，然后返回插件详情页确认授权状态](computer-use-mac-permissions.zh.png)
 
 在 **Windows** 上无需额外授予系统权限，使用期间保持桌面处于解锁状态即可。
 
@@ -61,9 +61,9 @@ DSH 内置了自动电脑操作功能，默认关闭。如果想把这项能力�
 
 ### macOS
 
-从源码构建时，DSH 默认为 `DSH Computer Use Dev.app` 添加临时签名（ad hoc），无需开发者证书即可使用。请按[上文的步骤](#enable-computer-use)为 **DSH Computer Use Dev** 授权。
+从源码构建时，DSH 默认为 `Muse Computer Use Dev.app` 添加临时签名（ad hoc），无需开发者证书即可使用。请按[上文的步骤](#enable-computer-use)为 **Muse Computer Use Dev** 授权。
 
-如果重新编译后辅助程序的代码哈希发生变化，macOS 可能会要求重新授权。若权限开关已打开但仍无法访问，请从相应的权限列表中移除 `DSH Computer Use Dev.app`，再回到插件详情页，按提示添加重新编译的辅助程序并开启权限。
+如果重新编译后辅助程序的代码哈希发生变化，macOS 可能会要求重新授权。若权限开关已打开但仍无法访问，请从相应的权限列表中移除 `Muse Computer Use Dev.app`，再回到插件详情页，按提示添加重新编译的辅助程序并开启权限。
 
 如果经常切换 Git 分支或重新编译，可以复用同一个签名身份，减少重复授权。在编程助手中打开 DSH 源码仓库，输入以下提示词：
 

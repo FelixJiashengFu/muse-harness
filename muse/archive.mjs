@@ -58,6 +58,9 @@ try {
   ])
     if (!profile.includes(field)) throw new Error('Packaged profile is missing ' + field)
   if (platform === 'darwin') {
+    const { verifyMuseComputerUse } = await import('../scripts/cua-helper/muse.ts')
+    verifyMuseComputerUse(join(resources, 'app.asar.unpacked', 'dsh'), process.arch)
+    console.log('Verified unpacked Muse Computer Use helper, app identity, architecture and signature')
     const app = resolve(resources, '../..')
     execFileSync('codesign', ['--verify', '--deep', '--strict', app], { stdio: 'inherit' })
     execFileSync('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', app, dest], { stdio: 'inherit' })

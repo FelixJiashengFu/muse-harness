@@ -25,10 +25,10 @@ Open **Plugins** in the sidebar. Under **Built-in plugin settings**, turn on **C
 On **macOS**, open the **Computer use** plugin page and grant both permissions under **System permissions**:
 
 1. Click **Request permission** next to **Accessibility**.
-2. In System Settings, turn on access for the helper shown in the prompt (`DSH Computer Use.app` for packaged releases, or `DSH Computer Use Dev.app` for source builds). If it is not listed, drag it into the list first.
+2. In System Settings, turn on access for the helper shown in the prompt (`Muse Computer Use.app` for packaged releases, or `Muse Computer Use Dev.app` for source builds). If it is not listed, drag it into the list first.
 3. Repeat for **Screen Recording**. Return to the plugin page and check that both permissions show **Allowed**.
 
-![Request both permissions, enable DSH Computer Use in System Settings, and confirm access in DSH](computer-use-mac-permissions.png)
+![Request both permissions, enable Muse Computer Use in System Settings, and confirm access in DSH](computer-use-mac-permissions.png)
 
 On **Windows**, there are no extra system permissions to grant here. Keep your desktop unlocked while computer use is running.
 
@@ -61,9 +61,9 @@ If you build DSH from source, read this section to avoid macOS permission issues
 
 ### macOS
 
-Source builds use an ad hoc signature for `DSH Computer Use Dev.app` by default, so you can run the helper without a developer certificate. Follow the [permission steps above](#enable-computer-use) and select **DSH Computer Use Dev**.
+Source builds use an ad hoc signature for `Muse Computer Use Dev.app` by default, so you can run the helper without a developer certificate. Follow the [permission steps above](#enable-computer-use) and select **Muse Computer Use Dev**.
 
-If a rebuild changes the helper's code hash, macOS may ask for permission again. If access fails even though the switches are on, remove `DSH Computer Use Dev.app` from the affected permission lists, return to the plugin page, and follow the prompts to add and enable the rebuilt helper.
+If a rebuild changes the helper's code hash, macOS may ask for permission again. If access fails even though the switches are on, remove `Muse Computer Use Dev.app` from the affected permission lists, return to the plugin page, and follow the prompts to add and enable the rebuilt helper.
 
 To avoid repeated permission prompts when switching Git branches and rebuilding, reuse a local signing identity. Open the DSH repository in your coding assistant and ask it to configure signing:
 

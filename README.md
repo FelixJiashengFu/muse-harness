@@ -28,6 +28,7 @@ The project is unaffiliated with Meta and DeepSeek. Open only workspaces you tru
 2. Enter a [Meta Model API](https://dev.meta.ai/docs/overview) key at first launch or in **Settings → Models → Meta**. You can also set `META_API_KEY` before starting the app. The main chat uses the Meta Responses endpoint. Your provider account controls access and billing.
 3. Open a project and check **Muse Ember 1.1 · Max** beside the input. Try “Summarize the entry points and tests in this project without editing files.” You can switch models and reasoning levels. Saved choices take precedence.
 4. To use the optional native session, install and sign in to [Muse Code CLI](https://muse.meta.ai/), then select **Muse**. The panel and the `muse_open`, `muse_prompt`, `muse_read`, `muse_status` and `muse_interrupt` tools access the same local `muse serve` session. You review approvals in the panel.
+5. On macOS 14 or later, open **Plugins → Computer Use** to opt in. The Mac package includes **Muse Computer Use**. Accessibility lets the helper interact with applications, and Screen Recording lets it read window images. Grant only the access you intend to give in System Settings. Disabling the switch stops the feature. Remove any OS grants separately in Privacy & Security. [Computer Use guide](docs/user/guide/computer-use.md)
 
 On first launch the app tries to create `muse-harness/default-workspace` in the system Documents folder. If the host has no Documents folder, select **Add workspace** and choose a project. Existing workspace paths are unchanged.
 

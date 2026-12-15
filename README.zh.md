@@ -26,6 +26,7 @@ Muse Harness 是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepsee
 2. 打开 Muse Harness，使用 [Meta Model API](https://dev.meta.ai/docs/overview) 密钥。在 **设置 → 模型 → Meta** 可修改密钥，或在启动应用前设置环境变量 `META_API_KEY`。主聊天使用 Meta 官方 Responses 接口，账号权限与计费由提供商决定。
 3. 打开项目文件夹。确认输入框旁显示 **Muse Ember 1.1 · Max**，试着问「请概括这个项目的入口和测试方式，先不要修改文件」。模型和推理档位都可以切换，已保存的偏好优先。
 4. 需要原生 Muse Code 会话时，另行安装并登录 [Muse Code CLI](https://muse.meta.ai/)，再点输入区的 **Muse**。侧栏使用本机的 `muse serve`。工具 `muse_open`、`muse_prompt`、`muse_status`、`muse_read`、`muse_interrupt` 和侧栏操作同一个会话。审批仍由你在面板里决定。
+5. 在 macOS 14 或更新版本中，打开**插件 → 自动电脑操作**启用这项可选功能。Mac 包内附 **Muse Computer Use**。辅助功能权限允许它操作应用，屏幕录制权限允许它读取窗口图像。请按需在系统设置中授权。关闭插件会停止这项功能，已授予的系统权限可在“隐私与安全性”中单独撤销。[电脑操作指南](docs/user/guide/computer-use.zh.md)
 
 首次启动会尝试在系统文稿目录下建立 `muse-harness/default-workspace`。如果没有配置文稿目录，点击 **添加工作区**，选择你信任的项目即可。已有工作区保持原来的路径。
 
