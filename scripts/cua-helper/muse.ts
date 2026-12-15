@@ -54,7 +54,8 @@ export function stageMuseComputerUse(root: string, arch: Arch): void {
     execFileSync('/usr/bin/xcrun', [
       'python3', source, '--variant', 'release', '--identity', '-',
       '--arch', arch === 'x64' ? 'x86_64' : 'arm64',
-      '--scratch-path', join(scratch, 'swift'), '--output-directory', output,
+      ...(process.env.MUSE_CUA_SWIFT_DRIVER ? ['--swift-driver', process.env.MUSE_CUA_SWIFT_DRIVER] : []),
+      '--scratch-path', process.env.MUSE_CUA_SWIFT_SCRATCH || join(scratch, 'swift'), '--output-directory', output,
     ], { stdio: 'inherit' })
     readCuaApplication(output)
     const destination = payloadPath(root, arch)

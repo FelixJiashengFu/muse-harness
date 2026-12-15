@@ -198,6 +198,22 @@ class DevelopmentPublicationTests(PublicationCases, unittest.TestCase):
 
 
 class SigningOptionsTests(unittest.TestCase):
+    def test_explicit_swift_driver_builds_the_local_sources(self):
+        with patch.object(sys, "argv", ["build_app.py", "--swift-driver", "/tools/swift-6.4/usr/bin/swift"]), \
+             patch.object(builder.subprocess, "run") as run, patch.object(builder, "publish", return_value="helper"), \
+             contextlib.redirect_stdout(io.StringIO()):
+            builder.main()
+        args = run.call_args_list[0].args[0]
+        self.assertEqual(args[:3], ["/tools/swift-6.4/usr/bin/swift", "build", "--package-path"])
+        self.assertIn("dsh-cua-native", args)
+
+    def test_relative_swift_driver_is_refused(self):
+        with patch.object(sys, "argv", ["build_app.py", "--swift-driver", "tools/swift"]), \
+             patch.object(builder.subprocess, "run") as run, contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                builder.main()
+            run.assert_not_called()
+
     def test_default_dev_and_release_builds_use_ad_hoc_without_keychain_commands(self):
         for variant in ("dev", "release"):
             with self.subTest(variant=variant), patch.object(sys, "argv", ["build_app.py", "--variant", variant]), \

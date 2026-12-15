@@ -122,12 +122,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", choices=["arm64", "x86_64"], default=platform.machine())
     parser.add_argument("--scratch-path", type=Path)
+    parser.add_argument("--swift-driver", type=Path, help="absolute path to the Swift toolchain driver")
     parser.add_argument("--output-directory", type=Path)
     parser.add_argument("--variant", choices=["release", "dev"], default="release",
                         help="dev uses a separate bundle identifier")
     parser.add_argument("--identity", default="-", help="existing codesign certificate name or SHA-1 fingerprint; defaults to ad-hoc (-)")
     parser.add_argument("--keychain", type=Path, help="absolute keychain path for --identity; the user owns unlocking it")
     args = parser.parse_args()
+    if args.swift_driver is not None and not args.swift_driver.is_absolute():
+        parser.error("--swift-driver must be an absolute path")
     if not args.identity.strip():
         parser.error("--identity must name an existing certificate")
     if args.keychain is not None and (args.identity == "-" or not args.keychain.is_absolute()):
@@ -135,7 +138,8 @@ def main():
     architecture = "x64" if args.arch == "x86_64" else "arm64"
     scratch = args.scratch_path or root / ".build" / f"runtime-{architecture}"
     output = args.output_directory or root / "bin" / f"darwin-{architecture}"
-    subprocess.run(["/usr/bin/xcrun", "swift", "build", "--package-path", str(root),
+    swift = [str(args.swift_driver)] if args.swift_driver else ["/usr/bin/xcrun", "swift"]
+    subprocess.run([*swift, "build", "--package-path", str(root),
                     "--scratch-path", str(scratch), "--configuration", "release",
                     "--product", "dsh-cua-native", "--arch", args.arch], check=True)
     companion_output = scratch / "app-cast"

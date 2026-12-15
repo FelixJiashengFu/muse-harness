@@ -46,7 +46,7 @@ node muse/verify-cli.mjs
 
 ## 电脑操作与插件兼容性
 
-Mac 构建需要支持 Swift 6.2 并发规则的工具链，GitHub 构建使用 Xcode 26.3。Mac 社区包在写入运行时清单前，从 Swift 源码为当前架构构建 `Muse Computer Use.app` 和窗口预览程序。打包后再次校验解压路径、代际摘要、签名、架构及独立标识符 `io.github.felixjiashengfu.museharness.computer-use`。辅助程序使用临时签名。升级后 macOS 可能要求重新授权。
+Mac 构建使用 Swift 6.4.2。GitHub 先完整编译辅助程序，打包阶段通过 `MUSE_CUA_SWIFT_DRIVER` 复用相同的 Swift 编译器和缓存。Mac 社区包在写入运行时清单前，从 Swift 源码为当前架构构建 `Muse Computer Use.app` 和窗口预览程序。打包后再次校验解压路径、代际摘要、签名、架构及独立标识符 `io.github.felixjiashengfu.museharness.computer-use`。辅助程序使用临时签名。升级后 macOS 可能要求重新授权。
 
 在 Mac 桌面环境运行 `node muse/verify-macos.mjs "/path/to/Muse Harness.app" arm64`，测试 Intel 构建时将末尾参数改为 `x64`。脚本在临时数据目录中跨三次启动检查开启、保存和关闭，不会授予系统权限、控制其他应用或发送模型消息。
 
