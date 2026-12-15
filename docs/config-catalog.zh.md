@@ -27,6 +27,8 @@ export interface AcpConfig {
   provider?: string
   /** Model name for created agents. */
   model?: string
+  /** Effort requested before an editor makes its own selection. */
+  reasoningEffort?: string
   /** Maximum summaries returned by one session/list page. */
   sessionListPageSize?: number
   /** Runtime-only transport override; production uses stdio. */
@@ -3639,6 +3641,25 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-message-feedback -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-muse-code -->
+<a id="deepseek-aidsh-muse-code"></a>
+
+## `@deepseek-ai/dsh-muse-code`
+
+- `inject`: `tools` · `webServer` · `museBudget`
+- `source`: [`packages/muse/code/src/index.ts`](../packages/muse/code/src/index.ts)
+
+```ts config-catalog
+/** Optional values accepted by the Muse Code plugin. */
+export interface MuseCodeConfig {
+  /** Legacy standalone cap in USD. A Muse Harness session always follows the shared ledger. */
+  capUsd?: number
+  /** Remaining fraction that triggers the low-budget indicator. Defaults to 0.2. */
+  warnRatio?: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-muse-code -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-notion -->
 <a id="deepseek-aidsh-notion"></a>
 
@@ -6724,6 +6745,7 @@ export interface Config {
 | `@deepseek-ai/dsh-mcp-account` | `mcpManager` · `connectorAccounts` | [`packages/mcp/mcp-account/src/index.ts`](../packages/mcp/mcp-account/src/index.ts) |
 | `@deepseek-ai/dsh-mcp-resources` | `tools` | [`packages/mcp/mcp-resources/src/index.ts`](../packages/mcp/mcp-resources/src/index.ts) |
 | `@deepseek-ai/dsh-message-quotes` | — | [`packages/session/message-quotes/src/index.ts`](../packages/session/message-quotes/src/index.ts) |
+| `@deepseek-ai/dsh-muse-budget` | `llm` · `dshHomePath` | [`packages/muse/budget/src/index.ts`](../packages/muse/budget/src/index.ts) |
 | `@deepseek-ai/dsh-plugin-recommendations` | `pluginManager` · `agents` · `skills` · `actionCards` | [`packages/extensions/plugin-recommendations/src/index.ts`](../packages/extensions/plugin-recommendations/src/index.ts) |
 | `@deepseek-ai/dsh-sandbox-policy-git` | `fs` · `sandboxPolicy` · `workingDirectory` | [`packages/experimental/sandbox-policy-git/src/index.ts`](../packages/experimental/sandbox-policy-git/src/index.ts) |
 | `@deepseek-ai/dsh-sandbox-ssh` | `ssh` | [`packages/ssh/sandbox-ssh/src/index.ts`](../packages/ssh/sandbox-ssh/src/index.ts) |

@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/muse/README.md
+/:
+  en: 6ba4ce9888e09557
+  zh: 5289c751ed85a709
+/muse-muse-harness:
+  en: 616cf822a9b76c9c
+  zh: 3aebc13d4a066f09
+/muse-muse-harness/summary:
+  en: c15a22dd5cc645f5
+  zh: 6ed87e1e1cc4afec
+/muse-muse-harness/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 673d18e9e24a3d1c
+/muse-muse-harness/packages:
+  en: 5dbf9880aa74fa30
+  zh: 00095091b57a0cd6
+/muse-muse-harness/related-documentation:
+  en: 964a72320d33c754
+  zh: dffb10c6176ef0e5
+/muse-muse-harness/dev-note:
+  en: 7d08731ff5dff7c8
+  zh: bc955fc6e6854b67

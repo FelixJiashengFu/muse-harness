@@ -18,6 +18,7 @@
   },
   "files": [
     "*.js",
+    "index.d.ts",
     "locale/*.json"
   ],
   "dependencies": {

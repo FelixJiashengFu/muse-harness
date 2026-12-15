@@ -1,0 +1,40 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/muse/budget/README.md
+/:
+  en: 3d6f3498c125c2ca
+  zh: 5a538fb27b34a207
+/deepseek-ai-dsh-muse-budget:
+  en: 04d3817693d0d980
+  zh: d6502e00eb5f4c05
+/deepseek-ai-dsh-muse-budget/summary:
+  en: 1c29644b4aaa9b5e
+  zh: 1b837497f8bc5ad2
+/deepseek-ai-dsh-muse-budget/table-of-contents:
+  en: 4e53164159b5ce41
+  zh: 89582dc0294d0776
+/deepseek-ai-dsh-muse-budget/use-this-package:
+  en: 635d8568d8ea6695
+  zh: f91c2499256a50e1
+/deepseek-ai-dsh-muse-budget/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-muse-budget/model-experience/request-admission:
+  en: 7a57812e4b638014
+  zh: 4e0080bba4666200
+/deepseek-ai-dsh-muse-budget/model-experience/request-admission/what-the-model-sees:
+  en: 7a4a79d12a69b370
+  zh: 41de8692444de826
+/deepseek-ai-dsh-muse-budget/model-experience/request-admission/token-effect:
+  en: 1a115db26c65b183
+  zh: d6b4237a90c64017
+/deepseek-ai-dsh-muse-budget/model-experience/request-admission/kv-cache-effect:
+  en: b9d539e7de80f9be
+  zh: a8817fdfb98c4a0c
+/deepseek-ai-dsh-muse-budget/known-limitations-and-deferred-work:
+  en: 6d1169d4e3e34fc7
+  zh: e50e713fc3afc7f0
+/deepseek-ai-dsh-muse-budget/known-limitations-and-deferred-work/dev-note:
+  en: 0aa9ac96b62d599c
+  zh: a76f1bcc8b02d611

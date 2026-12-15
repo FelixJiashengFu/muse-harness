@@ -27,19 +27,12 @@ export const name = 'muse-code'
 export const inject = ['tools', 'webServer', 'museBudget']
 
 /**
- * Plugin configuration (set in `cordis.patch.yml` next to this row, or via
- * Settings). Both fields are optional:
- *
- *  - `capUsd`: the hard USD spending ceiling. When set, it wins over the
- *    ledger on every boot (`capSource: 'config'` in the budget snapshot), so
- *    editing the patch file is a reliable "adjust my cap" knob. When omitted,
- *    the panel value rules: the last cap saved in the panel is persisted in
- *    the ledger, and a brand-new ledger starts at $10.
- *  - `warnRatio`: the remaining-share threshold (0.05–0.9, default 0.2) at
- *    which the budget strip turns amber (`status: 'near'`).
+ * Muse Harness owns the shared spending limit. The standalone application
+ * still accepts capUsd during bootstrap, before it opens a private ledger.
+ * warnRatio controls the low-balance indicator in either mode.
  */
 export const Config = Schema.object({
-	capUsd: Schema.number().min(0.01).max(100000).description('硬性花费上限（美元）。填写后每次启动以它为准；不填则使用面板里保存的值（新账本默认 $10）。'),
+	capUsd: Schema.number().min(0.01).max(100000).description('仅适用于独立账本的花费上限（美元）。Muse Harness 使用共享预算，请在“设置 → 花费上限”中调整。'),
 	warnRatio: Schema.number().min(0.05).max(0.9).default(NEAR_RATIO).description('剩余额度低于上限的此比例时，花费栏提示偏高（默认 0.2）。')
 })
 

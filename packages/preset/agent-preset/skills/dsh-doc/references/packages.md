@@ -408,6 +408,13 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@deepseek-ai/dsh-mcp-manager` | yes | MCP server manager: a settings-driven fleet of mcp-client instances with runtime status, restart, and probe |
 | `@deepseek-ai/dsh-mcp-resources` | no | Scoped MCP resource discovery and reading through shared model tools |
 
+## muse
+
+| Package | Config | Description |
+|---|---|---|
+| `@deepseek-ai/dsh-muse-budget` | no | Shared, local model spending controls for Muse Harness |
+| `@deepseek-ai/dsh-muse-code` | yes | Muse Code companion panel for Muse Harness |
+
 ## plan
 
 | Package | Config | Description |
