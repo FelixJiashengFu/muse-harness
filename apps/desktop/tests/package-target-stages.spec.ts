@@ -66,6 +66,17 @@ it.each([false, true])('smokes the local Linux payload after packaging with dir=
   expect(writeFileSync).not.toHaveBeenCalled()
 })
 
+it('delegates aggregate checks only when building an unsigned artifact on a memory-limited runner', async () => {
+  for (const unsigned of [true, false]) {
+    const { run, stages } = supervisor()
+    const invocation = parseDesktopPackageInvocation(unsigned ? ['mac-arm64', '--unsigned', '--dir'] : ['mac-arm64'], 'darwin', 'arm64')
+    await packageTarget(invocation, { ...environment, MUSE_DESKTOP_BUILD_SCOPE: 'artifacts' }, run)
+    expect(stages[0]).toBe(unsigned ? 'run build --profile local --scope artifacts' : 'run build:official')
+    expect(stages).toContain('run build:native --arch arm64')
+    expect(stages.some(stage => stage.startsWith('exec tsx scripts/smoke-packaged-runtime.ts'))).toBe(true)
+  }
+})
+
 it('builds the official Linux AppImage and records its selected feed after smoke', async () => {
   const { run, stages } = supervisor()
   await packageTarget(parseDesktopPackageInvocation([], 'linux', 'x64'), { ...environment, DSH_DESKTOP_UPDATE_CHANNEL: 'develop' }, run)

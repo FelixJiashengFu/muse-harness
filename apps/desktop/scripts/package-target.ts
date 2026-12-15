@@ -484,7 +484,11 @@ export async function packageTarget(
         { cwd: APP_ROOT, env: electronBuilderEnv, timeoutMs: 60_000 })
     })
   }
-  await execute(invocation.unsigned ? ['run', 'build', '--profile', 'local'] : ['run', 'build:official'], buildEnv, REPOSITORY_ROOT)
+  // The small Apple Silicon CI runner delegates the two aggregate TypeScript
+  // programs to the validation job. Native builds and packaged smoke tests still run here.
+  const build = invocation.unsigned ? ['run', 'build', '--profile', 'local'] : ['run', 'build:official']
+  if (invocation.unsigned && environment.MUSE_DESKTOP_BUILD_SCOPE === 'artifacts') build.push('--scope', 'artifacts')
+  await execute(build, buildEnv, REPOSITORY_ROOT)
   if (target.platform === 'darwin' || target.platform === 'win32') await execute(['run', 'build:native', '--arch', target.arch], buildEnv)
   let preparationFailure: { error: unknown } | undefined
   const executePreparation = async (args: readonly string[], env: NodeJS.ProcessEnv, cwd?: string): Promise<void> => {

@@ -13,6 +13,8 @@ pnpm muse web --port 0
 
 `muse:build` 先构建侧栏和预算界面，再构建 Harness 的所有客户端与服务端，并运行聚合类型检查。Rust 核心使用仓库中的 Wasm，若修改 Rust 源码，在安装 `wasm32-unknown-unknown` 目标后运行 `pnpm --dir packages/muse/code run build:core`。侧栏的历史单独应用代码也保留在原包内。
 
+修改天蓝色标志时，以 `muse/mark.svg` 为源运行 `node muse/icons.mjs`，同步网页、PWA、桌面、安装器和托盘资源。主界面中的内联 SVG 由 `packages/client/ui-brand-official/src/client/Brand.tsx` 渲染，调整形状或色值时也要同步它。
+
 ## 离线验证
 
 在已构建的 macOS 或 Linux 工作区运行以下命令。浏览器安装需要联网，验证脚本不会向付费模型发请求。
@@ -40,7 +42,7 @@ node muse/verify-cli.mjs
 
 在原生目标系统运行 `pnpm run muse:desktop`。支持 macOS arm64、macOS x64、Windows x64 与 Linux x64。构建器使用工作区锁定的 pnpm JavaScript 入口，生成独立 Electron 运行时，运行官方离线 Host 和 Office 检查，再核对包内 CLI 的版本、主模型和插件配置。结果在 `dist-muse/` 中，校验值与压缩包相邻。社区包不使用 DeepSeek 的签名、官方更新源或上传服务。
 
-手动启动 GitHub Actions 的 **Muse Harness Desktop** 可以选择构建平台。工作流只有读取仓库权限。发布前下载同一提交的全部成功产物并独立核对哈希。不要使用上游的上传命令。
+手动启动 GitHub Actions 的 **Muse Harness Desktop** 可以选择构建平台。工作流只有读取仓库权限。Apple 芯片构建在工作流中设置 `MUSE_DESKTOP_BUILD_SCOPE=artifacts`，把两个聚合类型检查交给独立的 Ubuntu 验证任务。各平台仍执行原生构建和打包后检查。发布前确认验证任务也已通过，下载同一提交的全部成功产物并独立核对哈希。不要使用上游的上传命令。
 
 ## 跟踪上游
 

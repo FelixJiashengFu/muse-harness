@@ -25,10 +25,8 @@ async function pixels(page: Page, url: string, size: number) {
     for (let y = 0; y < size; y += 1) {
       for (let x = 0; x < size; x += 1) {
         const at = (y * size + x) * 4
-        // Measure contrast over white so transparent corners cannot count as whale ink.
-        const opacity = data[at + 3]! / 255
-        const brightness = (data[at]! + data[at + 1]! + data[at + 2]!) * opacity + 765 * (1 - opacity)
-        if (brightness >= 384) continue
+        // The pale M has red >= 229. Even the lightest sky stop has red <= 113.
+        if (data[at + 3]! < 128 || data[at]! < 180) continue
         ink += 1
         radius = Math.max(radius, Math.hypot(x - (size - 1) / 2, y - (size - 1) / 2))
       }
@@ -43,9 +41,9 @@ async function pixels(page: Page, url: string, size: number) {
     return {
       width: image.naturalWidth, height: image.naturalHeight, radius, ink,
       corners: [0, size - 1, (size - 1) * size, size * size - 1].map(index => data[index * 4 + 3]),
-      // These points straddle the 230/1024-radius curve at diagonal and shallow angles.
+      // These points straddle the 26/100-radius curve at diagonal and shallow angles.
       outsideCurve: cornerSamples([[0.05, 0.05], [0.1, 0.01]]),
-      insideCurve: cornerSamples([[0.08, 0.08], [0.2, 0.03]]),
+      insideCurve: cornerSamples([[0.10, 0.10], [0.2, 0.04]]),
       edgeCenters: [alpha(size / 2, 0), alpha(size - 1, size / 2),
         alpha(size / 2, size - 1), alpha(0, size / 2)],
     }
@@ -66,7 +64,7 @@ it('ships install metadata with the built web application', async () => {
   expect(index).toContain('<link rel="manifest" href="./manifest.webmanifest" />')
   expect(index).toContain('<link rel="apple-touch-icon" href="./apple-touch-icon.png" />')
   expect(index).toContain('<meta name="mobile-web-app-capable" content="yes" />')
-  expect(index).toContain('<meta name="apple-mobile-web-app-title" content="DSH" />')
+  expect(index).toContain('<meta name="apple-mobile-web-app-title" content="Muse Harness" />')
   // No `theme-color` here: `ThemePresenter` owns the single metadata node and
   // follows the resolved in-application theme, which a static media query
   // cannot. The manifest's `theme_color` covers the surrounding chrome before
@@ -77,15 +75,15 @@ it('ships install metadata with the built web application', async () => {
   // so only an absent `id`, which defaults to the resolved `start_url`, gives
   // each mount its own identity. `public-mount.e2e.ts` reads the resolved form.
   expect(manifest).toEqual({
-    name: 'DeepSeek Harness',
-    short_name: 'DSH',
+    name: 'Muse Harness',
+    short_name: 'Muse Harness',
     start_url: './',
     scope: './',
     // `standalone` keeps the phone's status bar; `fullscreen` hides it and the
     // navigation bar, which strands a chat surface with no clock or battery.
     display: 'standalone',
     background_color: '#ffffff',
-    theme_color: '#ffffff',
+    theme_color: '#38BDF8',
     icons: [
       { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -134,9 +132,10 @@ it('ships fixed-color favicons selected by document media queries', async () => 
   const light = await readFile(join(DIST_ROOT, 'favicon.svg'), 'utf8')
   const dark = await readFile(join(DIST_ROOT, 'favicon-dark.svg'), 'utf8')
   expect(light).not.toContain('<style>')
-  expect(light).toContain('fill="#000"')
-  expect(dark).toContain('fill="#fff"')
-  expect(dark.replace('fill="#fff"', 'fill="#000"')).toBe(light)
+  expect(light).toContain('stop-color="#38BDF8"')
+  expect(light).toContain('stroke="#FFFFFF"')
+  expect(light).toBe(await readFile(TILE_SOURCE, 'utf8'))
+  expect(dark).toBe(light)
 })
 
 it('preserves fractional coverage along the Apple icon curves', async () => {
@@ -154,22 +153,22 @@ it('preserves fractional coverage along the Apple icon curves', async () => {
       const context = canvas.getContext('2d')!
       context.drawImage(image, 0, 0, 180, 180)
       const { data } = context.getImageData(0, 0, 180, 180)
-      const brightness = (x: number, y: number): number => {
+      const red = (x: number, y: number): number => {
         const at = (y * 180 + x) * 4
-        return (data[at]! + data[at + 1]! + data[at + 2]!) / 3
+        return data[at]!
       }
       let partial = 0
       for (let y = 1; y < 179; y += 1) {
         for (let x = 1; x < 179; x += 1) {
-          const value = brightness(x, y)
-          if (value <= 85 || value >= 200) continue
+          const value = red(x, y)
+          if (value <= 120 || value >= 220) continue
           // Neighboring ink and background distinguish edge coverage from the
           // source's gradients and shadows, which remain in both renderings.
           const neighbors: number[] = []
           for (let dy = -1; dy <= 1; dy += 1) {
-            for (let dx = -1; dx <= 1; dx += 1) neighbors.push(brightness(x + dx, y + dy))
+            for (let dx = -1; dx <= 1; dx += 1) neighbors.push(red(x + dx, y + dy))
           }
-          if (Math.min(...neighbors) < 70 && Math.max(...neighbors) > 220) partial += 1
+          if (Math.min(...neighbors) < 115 && Math.max(...neighbors) > 220) partial += 1
         }
       }
       return partial

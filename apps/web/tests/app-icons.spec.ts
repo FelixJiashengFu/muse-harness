@@ -16,57 +16,50 @@ describe('web install icons', () => {
     }
   })
 
-  it('crops the desktop shadow and scales only the maskable artwork', async () => {
+  it('keeps the entire sky gradient and scales only the M for maskable launchers', async () => {
     const source = await readFile(TILE_SOURCE, 'utf8')
     const tile = tileDocument(source)
     const maskable = maskableDocument(source)
-    expect(tile).toContain('viewBox="40 32 1024 1024"')
-    expect(tile).not.toContain('<g filter="url(#filter0_d_1637_371)">')
-    expect(tile).not.toContain(`scale(${MASKABLE_ARTWORK_SCALE})`)
-    expect(tile).toContain('<g filter="url(#filter1_ddi_1637_371)">')
+    expect(tile).toContain('viewBox="0 0 1024 1024"')
+    expect(tile).toContain('<rect width="100" height="100" fill="url(#sky)"/>')
+    expect(tile).toContain('<g id="tray-glyph">')
+    expect(tile).toContain('stop-color="#38BDF8"')
     expect(tile).toContain(source.match(/<path\b[^>]*>/u)![0])
     expect(tile).toContain(source.match(/<defs>[\s\S]*<\/defs>/u)![0])
-    expect(maskable).toContain(`transform="translate(552 544) scale(${MASKABLE_ARTWORK_SCALE}) translate(-552 -544)"`)
+    expect(maskable).toEqual(tile.replace('<g id="tray-glyph">',
+      `<g id="tray-glyph" transform="translate(50 50) scale(${MASKABLE_ARTWORK_SCALE}) translate(-50 -50)">`))
   })
 
-  it('rounds the full tile with the macOS corner geometry and unscaled artwork', async () => {
+  it('rounds the full tile using the desktop radius without shrinking the glyph', async () => {
     const source = await readFile(TILE_SOURCE, 'utf8')
     const rounded = roundedDocument(source)
     const macos = await readFile(new URL('../../desktop/resources/icon-macos.svg', import.meta.url), 'utf8')
-    expect(rounded).toContain('viewBox="40 32 1024 1024"')
-    expect(rounded).toContain('<g clip-path="url(#install-tile-clip)">')
-    expect(rounded).toContain('<clipPath id="install-tile-clip"><rect x="40" y="32" width="1024" height="1024" rx="230"/></clipPath>')
-    expect(rounded).not.toContain('<g filter="url(#filter0_d_1637_371)">')
+    const primary = await readFile(new URL('../../../muse/mark.svg', import.meta.url), 'utf8')
+    expect(source).toBe(macos)
+    expect(source).toBe(primary)
+    const radius = macos.match(/<rect\b[^>]*\brx="([^"]+)"/u)![1]
+    expect(rounded).toContain(`<rect width="100" height="100" rx="${radius}" fill="url(#sky)"/>`)
     expect(rounded).not.toContain(`scale(${MASKABLE_ARTWORK_SCALE})`)
-    expect(rounded).toContain(source.match(/<path\b[^>]*>/u)![0])
-    expect(rounded).toContain('<g filter="url(#filter1_ddi_1637_371)">')
-    const corner = rounded.match(/<clipPath\b[^>]*><rect\b[^>]*\brx="([^"]+)"/u)![1]
-    const tileRects = [...macos.matchAll(/<rect\b[^>]*\bwidth="1024"[^>]*\bheight="1024"[^>]*>/gu)]
-    expect(tileRects).toHaveLength(3)
-    expect(tileRects.map(rect => rect[0].match(/\brx="([^"]+)"/u)?.[1]))
-      .toEqual([corner, corner, corner])
+    expect(rounded.slice(rounded.indexOf('<g id="tray-glyph">'))).toBe(source.slice(source.indexOf('<g id="tray-glyph">')))
   })
 
-  it('clips the tile when another group precedes it', async () => {
+  it('targets the sky background when another group precedes it', async () => {
     const source = await readFile(TILE_SOURCE, 'utf8')
-    const precedingGroup = '<g><rect width="1" height="1"/></g>'
-    const rounded = roundedDocument(source.replace(
-      '<g filter="url(#filter0_d_1637_371)">',
-      `${precedingGroup}<g filter="url(#filter0_d_1637_371)">`,
-    ))
-    expect(rounded).toContain(`${precedingGroup}<g clip-path="url(#install-tile-clip)">`)
+    const preceding = '<g><rect width="1" height="1"/></g>'
+    const rounded = roundedDocument(source.replace('<rect ', preceding + '<rect '))
+    expect(rounded).toContain(preceding + '<rect width="100" height="100" rx="26" fill="url(#sky)"/>')
   })
 
   it('preserves attributes on the source definitions', async () => {
     const source = await readFile(TILE_SOURCE, 'utf8')
     expect(roundedDocument(source.replace('<defs>', '<defs id="tile-definitions">')))
-      .toContain('<defs id="tile-definitions"><clipPath id="install-tile-clip">')
+      .toContain('<defs id="tile-definitions"><linearGradient id="sky"')
   })
 
-  it('rejects a source without the definitions needed by the rounded tile', async () => {
+  it('rejects a source without the sky gradient or artwork', async () => {
     const source = await readFile(TILE_SOURCE, 'utf8')
-    expect(() => roundedDocument(source.replace(/<defs>[\s\S]*<\/defs>/u, '')))
-      .toThrow(/no definitions element/)
+    expect(() => roundedDocument(source.replace(/<defs>[\s\S]*<\/defs>/u, ''))).toThrow(/no sky gradient/)
+    expect(() => maskableDocument(source.replace('id="tray-glyph"', 'id="other"'))).toThrow(/no artwork group/)
   })
 
   it('rejects non-PNG bytes and incomplete image headers', () => {
@@ -76,8 +69,6 @@ describe('web install icons', () => {
 
   it('fails loudly on a source without the tile it transforms', () => {
     expect(() => tileDocument('')).toThrow(/no root element/)
-    expect(() => tileDocument('<svg></svg>')).toThrow(/no shadowed tile group/)
-    expect(() => maskableDocument('<svg><g filter="url(#filter0_d_1637_371)"></g></svg>'))
-      .toThrow(/no artwork group/)
+    expect(() => tileDocument('<svg></svg>')).toThrow(/no sky tile/)
   })
 })

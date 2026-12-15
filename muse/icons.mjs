@@ -1,4 +1,5 @@
 /** Render the application mark for web manifests, Electron and the system tray. */
+import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -16,19 +17,9 @@ for (const f of [
   'packages/muse/code/icon',
 ])
   writeFileSync(root + f + '.svg', svg)
-for (const [name, size] of [
-  ['icon-192', 192],
-  ['icon-512', 512],
-  ['apple-touch-icon', 180],
-  ['icon-maskable-512', 512],
-]) {
-  let pic = sharp(svg).resize(size)
-  if (name.includes('maskable'))
-    pic = sharp(svg)
-      .resize(384)
-      .extend({ top: 64, bottom: 64, left: 64, right: 64, background: '#38BDF8' })
-      .flatten({ background: '#38BDF8' })
-  await pic.png().toFile(root + 'apps/web/public/' + name + '.png')
+// Share the platform-specific crop rules with the web and tray build scripts.
+for (const script of ['apps/web/scripts/render-app-icons.ts', 'apps/desktop/scripts/render-tray-icon.ts']) {
+  execFileSync(process.execPath, [require.resolve('tsx/cli'), root + script], { cwd: root, stdio: 'inherit' })
 }
 for (const name of ['icon', 'icon-macos', 'icon-windows']) {
   const pic =

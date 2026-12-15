@@ -13,6 +13,42 @@ on:
 permissions:
   contents: read
 jobs:
+  verify:
+    name: Validate types, models, budget and install icons
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      LEFTHOOK: '0'
+      DSH_GATE_CONCURRENCY: '2'
+      DSH_TYPESCRIPT_COMPILER: typescript7
+      GOMEMLIMIT: 5200MiB
+      GOMAXPROCS: '3'
+      NODE_OPTIONS: --max-old-space-size=5120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Build all packages and run both aggregate type checks
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y musl-tools
+          npm install --global pnpm@11.28.5
+          pnpm install --frozen-lockfile --reporter append-only
+          pnpm run muse:build
+      - name: Validate CLI, ACP, SDK and local request limits
+        run: |
+          pnpm run muse:test
+          node muse/verify-cli.mjs
+      - name: Validate the browser UI, install icons and public mount
+        run: |
+          pnpm --dir apps/web exec playwright install --with-deps --only-shell chromium
+          pnpm exec vitest run apps/web/tests/app-icons.spec.ts apps/desktop/tests/tray-icon.spec.ts apps/desktop/tests/package-target-stages.spec.ts
+          pnpm exec vitest run --config vitest.web.config.ts apps/web/tests/pwa-manifest.e2e.ts apps/web/tests/public-mount.e2e.ts
+          node muse/verify-web.mjs
   build:
     name: ${{ matrix.target }}
     strategy:
@@ -26,7 +62,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     env:
-      # Avoid overlapping the two large TypeScript programs on the smaller Apple Silicon runners.
+      # The verification job checks both aggregate TypeScript programs on this commit.
+      MUSE_DESKTOP_BUILD_SCOPE: ${{ matrix.target == 'mac-arm64' && 'artifacts' || 'complete' }}
       DSH_GATE_CONCURRENCY: ${{ matrix.target == 'mac-arm64' && '1' || '2' }}
       DSH_TYPESCRIPT_COMPILER: typescript7
       GOMEMLIMIT: ${{ matrix.target == 'mac-arm64' && '4600MiB' || '5200MiB' }}
