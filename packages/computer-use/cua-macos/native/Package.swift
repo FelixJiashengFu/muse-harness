@@ -6,7 +6,10 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [.executable(name: "dsh-cua-native", targets: ["CuaNative"])],
     targets: [
-        .executableTarget(name: "CuaNative"),
+        // Non-Sendable AX values stay on the caller's actor while resolving an operation.
+        .executableTarget(name: "CuaNative", swiftSettings: [
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+        ]),
         .testTarget(name: "CuaNativeTests", dependencies: ["CuaNative"], path: "tests/swift"),
     ],
     swiftLanguageModes: [.v6]

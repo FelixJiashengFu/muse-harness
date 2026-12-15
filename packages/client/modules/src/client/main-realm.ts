@@ -32,7 +32,10 @@ export class MainScriptRealm implements Pick<ScriptRealm, 'id' | 'execute' | 'di
 
   private readonly scripts = new WeakMap<Element, string>()
 
-  /** @returns The original URL only during synchronous execution of a script inserted by this realm. */
+  /**
+   * Identify the executing script by its DOM element, even when another element has the same URL.
+   * @returns The requested URL during evaluation of a script inserted by this realm.
+   */
   currentPageBundle(): string | undefined {
     const script = typeof document === 'undefined' ? null : document.currentScript
     return script ? this.scripts.get(script) : undefined

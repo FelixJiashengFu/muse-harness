@@ -87,6 +87,17 @@ jobs:
         with:
           node-version: 24.22.3
           package-manager-cache: false
+      - if: steps.target.outputs.enabled == 'true' && runner.os == 'macOS'
+        name: Check the native Computer Use helper with Xcode 26.3
+        shell: bash
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+        run: |
+          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          xcrun swift --version
+          xcrun swiftc -typecheck -parse-as-library -module-name CuaNative -swift-version 6 \
+            -target "$(uname -m)-apple-macosx14.0" -enable-upcoming-feature NonisolatedNonsendingByDefault \
+            packages/computer-use/cua-macos/native/Sources/CuaNative/*.swift
       - if: steps.target.outputs.enabled == 'true' && runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y musl-tools libgtk-3-0t64 libnss3 libasound2t64 libgbm1
       - if: steps.target.outputs.enabled == 'true'
