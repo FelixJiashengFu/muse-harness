@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { readCuaApplication } from './payload.ts'
+import { cuaLipoArguments, readCuaApplication } from './payload.ts'
 
 type Arch = 'arm64' | 'x64'
 
@@ -33,7 +33,7 @@ export function verifyMuseComputerUse(root: string, arch: Arch): string {
     throw new Error(`Unexpected Muse Computer Use bundle identifier ${identifier}`)
   }
   for (const file of ['Contents/MacOS/dsh-cua-native', 'Contents/Helpers/dsh-app-cast-helper']) {
-    execFileSync('/usr/bin/lipo', ['-verify_arch', arch === 'x64' ? 'x86_64' : 'arm64', join(application, file)])
+    execFileSync('/usr/bin/lipo', cuaLipoArguments(join(application, file), arch))
   }
   execFileSync('/usr/bin/codesign', ['--verify', '--strict', '--deep', application])
   return application

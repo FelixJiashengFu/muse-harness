@@ -3,8 +3,14 @@ import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { stageMuseComputerUse, verifyMuseComputerUse } from './muse.ts'
+import { cuaLipoArguments } from './payload.ts'
 
 describe('Muse desktop Computer Use packaging', () => {
+  it.each([['arm64', 'arm64'], ['x64', 'x86_64']] as const)('puts the %s binary before the variable-length architecture list', (arch, cpu) => {
+    const file = '/tmp/Muse Computer Use.app/Contents/MacOS/dsh-cua-native'
+    expect(cuaLipoArguments(file, arch)).toEqual([file, '-verify_arch', cpu])
+  })
+
   it('fails before compilation when the installed provider is missing', () => {
     const root = mkdtempSync(join(tmpdir(), 'muse-helper-test-'))
     try {

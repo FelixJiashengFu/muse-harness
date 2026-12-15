@@ -1,6 +1,6 @@
 /** Check the packaged Computer Use switch in a temporary profile without granting permissions or sending prompts. */
 import { createRequire } from 'node:module'
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
@@ -14,7 +14,8 @@ const bundle = resolve(process.argv[2])
 const arch = process.argv[3] ?? process.arch
 if (arch !== 'x64' && arch !== 'arm64') throw new Error('Unsupported architecture')
 verifyMuseComputerUse(join(bundle, 'Contents/Resources/app.asar.unpacked/dsh'), arch)
-const home = mkdtempSync(join(tmpdir(), 'muse-opt-in-'))
+// Electron canonicalizes /var/folders to /private/var/folders on macOS.
+const home = realpathSync(mkdtempSync(join(tmpdir(), 'muse-opt-in-')))
 const data = join(home, 'data')
 const profile = join(data, 'profiles', 'desktop')
 const documents = join(home, 'Documents')

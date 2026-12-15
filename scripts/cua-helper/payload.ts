@@ -6,6 +6,17 @@ import { z } from 'zod'
 
 /** Architectures carried by each published macOS provider package. */
 export const CUA_ARCHITECTURES = ['arm64', 'x64'] as const
+
+/**
+ * Older Apple lipo parsers treat every word after -verify_arch as a CPU.
+ * @param file - The executable inside the staged application.
+ * @param arch - Electron build architecture.
+ * @returns Arguments accepted by both Apple and LLVM lipo.
+ */
+export function cuaLipoArguments(file: string, arch: typeof CUA_ARCHITECTURES[number]): string[] {
+  return [file, '-verify_arch', arch === 'x64' ? 'x86_64' : 'arm64']
+}
+
 /** Native application name shared with the provider receipt. */
 export const CUA_APPLICATION = 'Muse Computer Use.app'
 /** Completion record written only after both applications pass distribution checks. */

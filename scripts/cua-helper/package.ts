@@ -17,7 +17,7 @@ import { createPackagingRun } from '../../apps/desktop/scripts/packaging-run.mjs
 import { packagingErrorDetails, packagingStep } from '../../apps/desktop/scripts/packaging-step.mjs'
 import { verifyMacOSRuntimeCode } from '../../apps/desktop/scripts/verify-macos-signature.mjs'
 import { cuaHelperBuildKey, cuaHelperSourceDigest } from './build-inputs.ts'
-import { CUA_APPLICATION, CUA_ARCHITECTURES, CUA_MANIFEST, readCuaApplication, sealCuaApplication, verifyCuaHelperPayload, type CuaHelperManifest } from './payload.ts'
+import { CUA_APPLICATION, CUA_ARCHITECTURES, CUA_MANIFEST, cuaLipoArguments, readCuaApplication, sealCuaApplication, verifyCuaHelperPayload, type CuaHelperManifest } from './payload.ts'
 
 async function main(): Promise<void> {
   const { values } = parseArgs({ options: { out: { type: 'string' } }, allowPositionals: false })
@@ -56,7 +56,7 @@ async function main(): Promise<void> {
   const verify = async (application: string, architecture: 'arm64' | 'x64'): Promise<void> => {
     verifyMacOSRuntimeCode(application, signing)
     for (const executable of ['Contents/MacOS/dsh-cua-native', 'Contents/Helpers/dsh-app-cast-helper']) {
-      await run('/usr/bin/lipo', ['-verify_arch', architecture === 'x64' ? 'x86_64' : 'arm64', join(application, executable)])
+      await run('/usr/bin/lipo', cuaLipoArguments(join(application, executable), architecture))
     }
     await run('/usr/bin/xcrun', ['stapler', 'validate', application])
     await run('/usr/sbin/spctl', ['--assess', '--type', 'execute', '--verbose=4', application])
