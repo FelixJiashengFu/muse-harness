@@ -89,6 +89,8 @@
 .skeletonCopy p { color: transparent; }
 .appPlaceholder { width: 160px; height: 1.6em; }
 .pendingHint { visibility: hidden; }
+.recheck { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.recheck p { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
 .permissionAction, .buttonPlaceholder { width: 168px; flex-shrink: 0; }
 .buttonPlaceholder, .appsPlaceholder {
   display: inline-block;

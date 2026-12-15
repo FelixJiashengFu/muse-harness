@@ -383,6 +383,27 @@ it.each([en, zh])('shows system permissions with the target application beside e
   expect(within(requirements).getByText(dictionary.permissionsIntro)).toBeTruthy()
 })
 
+it.each([en, zh])('identifies the current helper and rechecks missing access without prompting or resetting grants', (dictionary) => {
+  const f = fixture()
+  const app = { name: 'Muse Computer Use.app', path: '/fixture/generation/Muse Computer Use.app' }
+  render(<PermissionPanel {...f.props} t={makeTranslate(dictionary)} />)
+  const system = { ...value.system, launchApplication: app }
+  f.publish(observe({ ...value, system }))
+  expect(screen.getAllByTitle(app.path)).toHaveLength(2)
+  expect(screen.getByText(dictionary.reauthorizeHint)).toBeTruthy()
+  f.props.refresh.mockClear()
+  fireEvent.click(screen.getByRole('button', { name: dictionary.recheckAccess }))
+  expect(f.props.refresh).toHaveBeenCalledOnce()
+  expect(f.props.request).not.toHaveBeenCalled()
+  expect(f.props.openSettings).not.toHaveBeenCalled()
+  expect(f.props.revoke).not.toHaveBeenCalled()
+  f.publish(observe({ ...value, system: { ...system, accessibility: true } }))
+  expect(screen.queryByText(dictionary.reauthorizeHint)).toBeNull()
+  f.publish({ system: { value: system, busy: false, error: 'offline' } })
+  expect(screen.queryByTitle(app.path)).toBeNull()
+  expect(screen.queryByText(dictionary.reauthorizeHint)).toBeNull()
+})
+
 it('names the authorization target even when its icon is unavailable', () => {
   const f = fixture()
   render(<PermissionPanel {...f.props} />)

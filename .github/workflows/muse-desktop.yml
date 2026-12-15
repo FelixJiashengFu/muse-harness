@@ -47,7 +47,7 @@ jobs:
         run: |
           pnpm --dir apps/web exec playwright install --with-deps --only-shell chromium
           pnpm exec vitest run --maxWorkers=2 packages/api/workspace-controller/tests/ apps/web/tests/app-icons.spec.ts apps/desktop/tests/tray-icon.spec.ts apps/desktop/tests/package-target-stages.spec.ts
-          pnpm exec vitest run --maxWorkers=2 packages/client/modules/tests/main-realm.client.spec.ts scripts/cua-helper/muse.spec.ts scripts/cua-helper/payload.spec.ts scripts/cua-helper/package.spec.ts
+          pnpm exec vitest run --maxWorkers=2 packages/client/modules/tests/main-realm.client.spec.ts packages/computer-use/cua/tests/panel.client.spec.tsx scripts/cua-helper/muse.spec.ts scripts/cua-helper/payload.spec.ts scripts/cua-helper/package.spec.ts
           pnpm exec vitest run --config vitest.web.config.ts apps/web/tests/pwa-manifest.e2e.ts apps/web/tests/public-mount.e2e.ts
           pnpm exec vitest run --config vitest.web.config.ts apps/web/tests/default-workspace.e2e.ts -t "reports a startup directory conflict"
           node muse/verify-web.mjs
@@ -104,6 +104,11 @@ jobs:
           scratch="$RUNNER_TEMP/muse-cua-swift"
           "$driver" build --package-path packages/computer-use/cua-macos/native --scratch-path "$scratch" \
             --configuration release --product dsh-cua-native --arch "$(uname -m)"
+          # Swiftly writes its untracked selector inside the checkout. Keep the
+          # resolved absolute driver and store that generated file with the build.
+          if [[ -f .swift-version ]] && ! git ls-files --error-unmatch -- .swift-version >/dev/null 2>&1; then
+            mv .swift-version "$RUNNER_TEMP/muse-swiftly-selector"
+          fi
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
           echo "MUSE_CUA_SWIFT_DRIVER=$driver" >> "$GITHUB_ENV"
           echo "MUSE_CUA_SWIFT_SCRATCH=$scratch" >> "$GITHUB_ENV"
@@ -116,6 +121,11 @@ jobs:
           npm install --global pnpm@11.28.5
           pnpm install --frozen-lockfile --reporter append-only
           pnpm --dir packages/muse/code run build
+          if [[ -n "$(git status --porcelain --untracked-files=normal)" ]]; then
+            git status --short
+            echo "The workspace changed before desktop packaging" >&2
+            exit 1
+          fi
       - if: steps.target.outputs.enabled == 'true'
         name: Build, boot isolated Desktop Host, test Office and verify archive
         run: node muse/package.mjs

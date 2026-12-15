@@ -190,7 +190,7 @@ function PermissionDescription({ application, permission, loading = false, t }: 
   const [before, after] = t(permission === 'accessibility' ? 'accessibilityPermission' : 'screenRecordingPermission').split('{application}')
   return <p>
     {before}
-    <span className={css.applicationBadge}>
+    <span className={css.applicationBadge} title={application?.path}>
       {application === undefined ? <span className={css.appPlaceholder} /> : <>
         {application.icon !== undefined && <img src={application.icon} alt="" width={20} height={20} draggable={false} />}
         <span>{application.name}</span>
@@ -340,6 +340,11 @@ export function PermissionPanel(props: PermissionPanelProps) {
                 busy={busy} request={props.request} openSettings={props.openSettings} t={t} />
             </div>)}
         </div>
+        {mac !== null && application !== undefined && (!mac.accessibility || !mac.screenRecording) &&
+          <div className={css.recheck}>
+            <p>{t('reauthorizeHint')}</p>
+            <Button size="sm" variant="outline" disabled={busy} onClick={refresh}>{t('recheckAccess')}</Button>
+          </div>}
       </section>
     </>}
     <PreferencesSection {...props} />

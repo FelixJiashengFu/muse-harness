@@ -13,6 +13,8 @@
     - strong: Screen Recording
     - paragraph: Allow Muse Computer Use.app to capture the selected application window.
     - button "Request permission"
+  - paragraph: If the switch is already on, remove the old entry for this permission only. Select Request permission, then drag the current app from Finder into the list.
+  - button "Check again"
 - region "Preferences":
   - heading "Preferences" [level=3]
   - strong: Show operation animations
