@@ -4,7 +4,7 @@ import { createServer } from 'node:http'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { createRequire } from 'node:module'
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
@@ -16,6 +16,7 @@ const scratch = mkdtempSync(join(tmpdir(), 'muse-verification-'))
 const home = join(scratch, 'home')
 const data = join(home, '.muse-harness')
 const project = join(scratch, 'demo')
+const documents = join(scratch, 'Documents')
 const catalog = join(home, '.local', 'share', 'muse', 'model-catalog')
 const patch = join(scratch, 'mock.patch.yml')
 const target = process.env.MUSE_SCREENSHOTS
@@ -156,7 +157,10 @@ try {
   )
   writeFileSync(
     patch,
-    `- id: llm-pi-ai
+    `- id: workspace-controller
+  config:
+    documentsDirectory: ${JSON.stringify(documents)}
+- id: llm-pi-ai
   config:
     providers:
       meta:
@@ -213,6 +217,20 @@ try {
     await click('保存并继续')
     await key.waitFor({ state: 'hidden' })
     await money.waitFor()
+    assert.ok(existsSync(join(documents, 'muse-harness', 'default-workspace')), 'isolated first-use workspace')
+    assert.equal(existsSync(join(documents, 'deepseek-harness')), false)
+    // Open the fixture through the real chooser, as on hosts without an XDG Documents folder.
+    await click('添加工作区')
+    const picker = p.getByRole('dialog', { name: '选择工作区目录' })
+    await picker.getByRole('button', { name: '编辑路径' }).click()
+    const path = picker.getByRole('textbox', { name: '编辑路径' })
+    await path.fill(project)
+    await path.press('Enter')
+    await picker.getByRole('button', { name: '打开', exact: true }).click()
+    await picker.waitFor({ state: 'hidden' })
+    await visible('demo')
+    await p.locator('[data-composer-input][contenteditable=true]').first().waitFor()
+    console.log('Independent workspace created and demo selected')
     await visible('Muse Ember 1.1')
     await visible('Max')
     assert.equal(await money.innerText(), '$10.00')
