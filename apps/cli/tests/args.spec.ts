@@ -262,4 +262,17 @@ describe('parseDshArgs', () => {
     expect(stdout.mock.calls.map(([chunk]) => String(chunk)).join('')).not.toContain('help [command]')
     expect(exitCode(['-h'])).toBe(0)
   })
+
+  it('routes budget and doctor subcommands while preserving explicit --profile', () => {
+    expect(parse(['budget'])).toEqual({ mode: 'budget', args: [] })
+    expect(parse(['budget', 'cap', '25', '--json'])).toEqual({ mode: 'budget', args: ['cap', '25', '--json'] })
+    expect(parse(['budget', '--help'])).toEqual({ mode: 'budget', args: ['--help'] })
+    expect(parse(['doctor'])).toEqual({ mode: 'doctor', args: [] })
+    expect(parse(['doctor', '--json', '--home', '/tmp/mh'])).toEqual({
+      mode: 'doctor',
+      args: ['--json', '--home', '/tmp/mh'],
+    })
+    expect(parse(['--profile', 'budget'])).toEqual({ mode: 'profile', profile: 'budget', patches: [], args: [] })
+    expect(parse(['--profile', 'doctor'])).toEqual({ mode: 'profile', profile: 'doctor', patches: [], args: [] })
+  })
 })

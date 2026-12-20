@@ -52,6 +52,7 @@ const ROUTES = {
 	auth: `${ROUTE_BASE}/auth`,
 	options: `${ROUTE_BASE}/options`,
 	budget: `${ROUTE_BASE}/budget`,
+	budgetExport: `${ROUTE_BASE}/budget/export`,
 	sandboxCheck: `${ROUTE_BASE}/sandbox-check`
 }
 
@@ -963,6 +964,8 @@ export function mountHost(ctx, config = {}, desktop) {
 		if (error instanceof MspError) {
 			if (error.data?.budgetReason) status = 409
 			else if (error.code === -32600 || error.code === -32602) status = 400
+		} else if (error instanceof Error && error.name === 'BudgetError') {
+			status = 400
 		}
 		sendJson(res, status, { ok: false, error: describe(error), ...(extra ?? {}) })
 	}
@@ -1344,9 +1347,33 @@ export function mountHost(ctx, config = {}, desktop) {
 						if (body.action === 'set-cap') {
 							const capUsd = shared ? body.capUsd : Number(body.capUsd)
 							if (!Number.isFinite(capUsd) || (shared ? capUsd < 0 || capUsd > 1000000 : capUsd <= 0 || capUsd > 100000)) {
-								throw new MspError('上限必须是 0 到 100000 之间的数字', -32600)
+								throw new MspError(shared ? '上限必须是 0 到 1000000 之间的数字' : '上限必须是大于 0 且不超过 100000 的数字', -32600)
 							}
 							budget.setCap(capUsd)
+						} else if (shared && body.action === 'set-daily-cap') {
+							if (body.capUsd !== null && !Number.isFinite(body.capUsd)) {
+								throw new MspError('日上限必须是有效数字或 null', -32600)
+							}
+							budget.setDailyCap(body.capUsd)
+						} else if (shared && body.action === 'set-monthly-cap') {
+							if (body.capUsd !== null && !Number.isFinite(body.capUsd)) {
+								throw new MspError('月上限必须是有效数字或 null', -32600)
+							}
+							budget.setMonthlyCap(body.capUsd)
+						} else if (shared && body.action === 'set-rate') {
+							budget.setCustomRate({
+								provider: body.provider,
+								model: body.model,
+								inputUsd: body.inputUsd,
+								outputUsd: body.outputUsd,
+								cacheReadUsd: body.cacheReadUsd,
+								cacheWriteUsd: body.cacheWriteUsd,
+								contextWindow: body.contextWindow,
+								maxTokens: body.maxTokens,
+								free: body.free === true
+							})
+						} else if (shared && body.action === 'remove-rate') {
+							budget.removeCustomRate(String(body.provider ?? ''), String(body.model ?? ''))
 						} else if (shared && body.action === 'uncapped' && body.confirm === true) {
 							budget.setCap(null)
 						} else if (body.action === 'reset') {
@@ -1368,6 +1395,37 @@ export function mountHost(ctx, config = {}, desktop) {
 				sendJson(res, 200, { ok: true, budget: budget.snapshot() })
 			}
 		}), 'muse-code budget route')
+
+		webCtx.effect(() => webCtx.webServer.register({
+			kind: 'exact',
+			path: ROUTES.budgetExport,
+			handler(req, res) {
+				if (!guard(req, res, 'GET')) return
+				if (!shared) {
+					sendJson(res, 400, { ok: false, error: 'export requires shared budget' })
+					return
+				}
+				try {
+					const parsed = new URL(req.url ?? ROUTES.budgetExport, 'http://127.0.0.1')
+					const format = parsed.searchParams.get('format') === 'csv' ? 'csv' : 'json'
+					const rawDays = parsed.searchParams.get('days')
+					const parsedDays = rawDays === null || rawDays === '' ? undefined : Number(rawDays)
+					const days = parsedDays !== undefined && Number.isSafeInteger(parsedDays) && parsedDays > 0 ? parsedDays : undefined
+					const payload = format === 'csv' ? budget.exportCsv({ days }) : budget.exportJson({ days })
+					const contentType = format === 'csv' ? 'text/csv; charset=utf-8' : 'application/json; charset=utf-8'
+					const filename = format === 'csv' ? 'muse-spend.csv' : 'muse-spend.json'
+					res.writeHead(200, {
+						'content-type': contentType,
+						'content-disposition': `attachment; filename="${filename}"`,
+						'cache-control': 'no-store',
+						'content-length': Buffer.byteLength(payload)
+					})
+					res.end(payload)
+				} catch (error) {
+					sendFailure(req, res, error)
+				}
+			}
+		}), 'muse-code budget export route')
 	})
 
 	// ── model-facing tools ──────────────────────────────────────────────────

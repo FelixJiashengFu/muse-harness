@@ -197,4 +197,4 @@ export const inject = ['slots']
  * the real components through the shared store instead of re-implementing
  * them. Not used by the host.
  */
-export const __test = { store, Toggle, Panel, ApprovalCard, QuestionCard, BudgetBar, SandboxNotice, SettingsStrip }
+export const __test = { store, Toggle, Panel, ApprovalCard, QuestionCard, BudgetBar, SandboxNotice, SettingsStrip, HarnessBudget }

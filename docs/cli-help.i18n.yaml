@@ -9,14 +9,56 @@
   en: b7174eab3476579d
   zh: 5ddab967320e3cff
 /dsh-cli-help/contents:
-  en: 31bb2df46519e8c4
-  zh: 81922979d1d60a86
+  en: 606f9d88adcf625f
+  zh: 82d9ee98e92ca85b
 /dsh-cli-help/dsh:
   en: e0695abcf7d8b521
   zh: 712c23b3c8a115ca
 /dsh-cli-help/dsh-plugin:
-  en: adad99c125d0ac51
-  zh: f11024971184f737
+  en: c21ec5813939c519
+  zh: 467de98db8c0c198
+/dsh-cli-help/dsh-budget:
+  en: 9d5cd91137291e29
+  zh: 06a559b6c4417ec8
+/dsh-cli-help/dsh-budget-status:
+  en: 7cbe4be84c7440f6
+  zh: c37f415bbac62450
+/dsh-cli-help/dsh-budget-cap:
+  en: 8011fd579edbd4c9
+  zh: fd5858a2c260459f
+/dsh-cli-help/dsh-budget-pause:
+  en: 47905d1f23120fc7
+  zh: 1ef24966db2c5bd4
+/dsh-cli-help/dsh-budget-daily:
+  en: ba4dab01ab8f94d1
+  zh: 1ae47a537dd3a6a9
+/dsh-cli-help/dsh-budget-monthly:
+  en: 3f628a9d55ef8b22
+  zh: 347198ed39be1ad8
+/dsh-cli-help/dsh-budget-reset:
+  en: 606f13c2165e94e1
+  zh: 65b4ff79f159c849
+/dsh-cli-help/dsh-budget-rate:
+  en: aab1fdb21d99f8e2
+  zh: 48803697991c82f6
+/dsh-cli-help/dsh-budget-rate-list:
+  en: 8224d06013b887d6
+  zh: d7703cc2ae93a017
+/dsh-cli-help/dsh-budget-rate-set:
+  en: 2d075d97e3e96d0a
+  zh: 59c189b08be11da6
+/dsh-cli-help/dsh-budget-rate-remove:
+  en: be4464bfacd1cab0
+  zh: 71f89e14b35a93cf
+/dsh-cli-help/dsh-budget-history:
+  en: f9eb67284ee4f1fb
+  zh: 8892baab7a65c6f2
+/dsh-cli-help/dsh-budget-export:
+  en: 81792d67bce37b02
+  zh: bdbeb243e9a8e04c
+/dsh-cli-help/dsh-doctor:
+  en: e5aa9855c179d0b2
+  zh: d399aa01387855ae
 /dsh-cli-help/dsh-acp:
   en: 2268bd3e0a355896
   zh: 6e6915012df5d734

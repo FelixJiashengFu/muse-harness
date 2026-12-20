@@ -35,8 +35,8 @@ const CLIENT_PATH = join(HERE, '..', 'lib', 'client.js')
 const { exports: clientExports, fetchCalls: calls, eventSources, internals } = loadClientBundle(CLIENT_PATH)
 assert.equal(typeof clientExports.apply, 'function', 'bundle exports apply')
 assert.equal(Array.from(clientExports.inject).join(','), 'slots', 'bundle exports inject [slots]')
-const { store, Toggle, Panel, ApprovalCard, QuestionCard, BudgetBar } = clientExports.__test
-assert.ok(store && Toggle && Panel && ApprovalCard && QuestionCard && BudgetBar, '__test handle exposes components')
+const { store, Toggle, Panel, ApprovalCard, QuestionCard, BudgetBar, HarnessBudget } = clientExports.__test
+assert.ok(store && Toggle && Panel && ApprovalCard && QuestionCard && BudgetBar && HarnessBudget, '__test handle exposes components')
 
 const mount = (component, props) => createRenderer(internals).mount(component, props)
 
@@ -636,6 +636,48 @@ await check('api-key-block', async () => {
 	const call = calls[calls.length - 1]
 	assert.equal(call.url, '/plugins/dsh-muse-code/auth')
 	assert.deepEqual(call.body, { action: 'set', apiKey: 'META-KEY-TEST-1234' })
+})
+
+// ── 9g. shared HarnessBudget inline limits, custom rates & 1-input invariant ─
+await check('harness-budget-shared-controls', async () => {
+	const sharedSlot = slotEntries.find((entry) => entry.name === 'settings.section' && entry.id === 'muse-budget')
+	assert.ok(sharedSlot && typeof sharedSlot.component === 'function', 'shared BudgetSettings registered')
+	const snapshot = {
+		shared: true,
+		capUsd: 10,
+		spentUsd: 1.2,
+		heldUsd: 0,
+		remainingUsd: 8.8,
+		uncertainUsd: 0,
+		locked: false,
+		lockedScope: null,
+		active: 0,
+		unpriced: 0,
+		calls: 2,
+		since: 1000,
+		emberReserveUsd: 0.257,
+		dailyCapUsd: 5,
+		dailySpentUsd: 1.2,
+		monthlyCapUsd: 25,
+		monthlySpentUsd: 1.2,
+		customRates: [{ provider: 'ollama', model: '*', inputUsd: 0, outputUsd: 0, cacheReadUsd: 0, cacheWriteUsd: 0, contextWindow: 128000, maxTokens: 16384, free: true }],
+		dailyHistory: [{ day: '2026-12-20', spentUsd: 1.2, calls: 2 }],
+		breakdown: [{ label: 'meta/muse-ember-1.1', spentUsd: 1.2, calls: 2 }]
+	}
+	const handle = mount(HarnessBudget, { value: snapshot, inline: true })
+	// Only 1 <input> and 1 submit button initially (critical for Playwright tests).
+	assert.equal(findAll(handle.tree, (el) => el.type === 'input').length, 1, 'initially strictly 1 input')
+	assert.equal(findAll(handle.tree, (el) => el.type === 'button' && el.props.type === 'submit').length, 1, 'initially strictly 1 submit button')
+	await press(handle, buttonByText(handle, 'Daily / Monthly') ?? buttonByText(handle, '周期限额'))
+	assert.equal(findAll(handle.tree, (el) => el.type === 'input').length, 3, 'period inputs expand on click')
+	await press(handle, buttonByText(handle, 'Custom rates (1)') ?? buttonByText(handle, '自定义费率 (1)'))
+	const saveRate = buttonByText(handle, 'Save rate') ?? buttonByText(handle, '保存费率')
+	assert.ok(saveRate, 'save rate button rendered')
+	await press(handle, saveRate)
+	assert.equal(calls.at(-1).url, '/plugins/dsh-muse-code/budget')
+	assert.equal(calls.at(-1).body.action, 'set-rate')
+	assert.equal(calls.at(-1).body.provider, 'ollama')
+	assert.equal(calls.at(-1).body.free, true)
 })
 
 // ── 10. nothing leaked (the store must have opened its EventSource) ─────────

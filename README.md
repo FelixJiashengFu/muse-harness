@@ -44,7 +44,8 @@ Set the amount in **Settings → Spending limit** or select the amount beside th
 
 - The main chat, subagents, titles, background calls and built-in Muse Code panel use one ledger per data directory. The default is `~/.muse-harness`. Set `MUSE_HARNESS_HOME` to override it. An explicit `DSH_HOME` remains a fallback.
 - Each request reserves an upper estimate based on the local catalog's context window, output limit and maximum applicable prices. Requests can stop before the budget is exhausted. The ledger charges uncached input, cached tokens and output separately. Incomplete usage reports or abandoned reservations after a crash count conservatively.
-- The app blocks unpriced routes while a cap is active. Explicitly disabling the cap allows these routes. It keeps estimating known charges and counting unpriced requests.
+- You can also set rolling **daily** and **monthly** caps, configure **custom per-1M-token rates** or mark **free/local models** (such as Ollama), and export history to **CSV** or **JSON** from the budget dialog or CLI.
+- The app blocks unpriced routes while a cap is active unless a custom or free rate is configured. Explicitly disabling the cap allows unpriced routes while continuing to estimate known charges and count unpriced requests.
 - The estimate depends on local prices, routing and the data the provider returns. Relay fees, subscription credits, price changes, in-flight requests, other applications, external CLI sessions and direct calls by plugins may change your actual costs. Use provider billing controls for account-wide limits.
 
 <p>
@@ -72,7 +73,7 @@ pnpm run muse:build
 pnpm muse web --port 0
 ```
 
-See [ACP and SDK defaults](muse/DEVELOPMENT.md#模型选择与数据目录). Try `pnpm muse --help` or `pnpm muse headless "Describe this project"`. Keep Web launch URLs containing local access tokens private.
+See [ACP and SDK defaults](muse/DEVELOPMENT.md#模型选择与数据目录). Try `pnpm muse --help`, `pnpm muse budget status`, `pnpm muse doctor`, or `pnpm muse headless "Describe this project"`. Keep Web launch URLs containing local access tokens private.
 
 ## Source and licenses
 

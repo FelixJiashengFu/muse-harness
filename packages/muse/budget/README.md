@@ -23,9 +23,9 @@ The budget plugin checks an estimated upper cost before each guarded model call 
 <a id="use-this-package"></a>
 ## Use this package
 
-The base profile activates the guard on `llm/stream`. Open **Settings → Spending limit** or the amount beside the composer. New profiles start at $10. Enter zero to pause new requests. Raising the limit preserves earlier charges. Removing the cap and resetting totals require confirmation.
+The base profile activates the guard on `llm/stream`. Open **Settings → Spending limit**, click the amount beside the composer, or run `dsh budget` in a terminal. New profiles start at $10. You can also set rolling **daily** and **monthly** caps, define **custom per-1M-token rates** or **free local-model** allowlists (e.g., `ollama/*`), and export spend history to **CSV** or **JSON**. Enter zero to pause new requests. Raising the limit preserves earlier charges. Removing the cap and resetting totals require confirmation.
 
-The local `muse-spend.sqlite` file stores settings, reservations and totals by provider and model. It omits prompts and credentials. The default directory is `~/.muse-harness`. Reset clears accumulated usage after active requests finish. It leaves credentials, chat history and provider bills intact.
+The local `muse-spend.sqlite` file (WAL mode, schema v2) stores settings, reservations, totals, settled event history, and custom rates by provider and model. It omits prompts and credentials. The default directory is `~/.muse-harness`. Reset clears accumulated usage and event history after active requests finish. It leaves credentials, chat history and provider bills intact.
 
 <a id="model-experience"></a>
 ## Model Experience

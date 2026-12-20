@@ -67,6 +67,7 @@ if (source !== undefined) {
 	check('Host 引入 SpendGuard', indexSource.includes('SpendGuard'))
 	check('Host 使用 muse-code-spend.json 账本', indexSource.includes('muse-code-spend.json'))
 	check('Host 注册 /budget 路由', indexSource.includes('${ROUTE_BASE}/budget'))
+	check('Host 注册 /budget/export 路由', indexSource.includes('${ROUTE_BASE}/budget/export'))
 	check('Host 导出 Config（capUsd 可在 patch 里调整）', indexSource.includes('export const Config'))
 	check('Host 注册 /model 路由（模型选择）', indexSource.includes('/model'))
 	check('Host 注册 /effort 路由（推理档位）', indexSource.includes('/effort'))

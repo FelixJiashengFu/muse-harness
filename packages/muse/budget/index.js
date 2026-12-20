@@ -1,4 +1,5 @@
 /** Meter all model streams, including retries, title generation, compaction and subagents. */
+import { join } from 'node:path'
 import { Ledger, BudgetError, price, quote, reserve } from './ledger.js'
 
 export const name = 'muse-budget'
@@ -21,8 +22,9 @@ export async function* guardStream(db, options, next) {
   }
   let ticket, rates
   try {
-    rates = quote(options)
-    ticket = db.hold(options.provider, options.model, reserve(rates))
+    rates = typeof db.quote === 'function' ? db.quote(options) : quote(options)
+    const free = Boolean(rates?.free)
+    ticket = db.hold(options.provider, options.model, reserve(rates), free ? { free: true } : undefined)
   } catch (error) {
     yield denied(error)
     return
@@ -45,9 +47,9 @@ export async function* guardStream(db, options, next) {
           'CREDENTIALS_MISSING',
           'NO_API_KEY',
         ].includes(failure.code))
-    const actual = price(rates, usage)
+    const actual = rates?.free && !refused ? 0 : price(rates, usage)
     if (actual === null && refused) db.release(ticket)
-    else db.finish(ticket, actual)
+    else db.finish(ticket, actual, usage)
     ticket = undefined
   }
   try {
@@ -78,14 +80,38 @@ function openBudget(ctx) {
     }
     return {
       home,
+      file: join(home, 'muse-spend.sqlite'),
+      emberReserveUsd: 0,
       hold: reject,
+      finish() {},
+      release() {},
+      reconcile: reject,
       setCap: reject,
+      setDailyCap: reject,
+      setMonthlyCap: reject,
+      setWarnRatio: reject,
+      setCustomRate: reject,
+      removeCustomRate: reject,
       reset: reject,
+      quote: () => null,
+      listCustomRates: () => [],
+      history: () => ({ daily: [], events: [] }),
+      exportCsv: () => '',
+      exportJson: () => '{}',
+      diagnostics: () => ({
+        file: join(home, 'muse-spend.sqlite'),
+        schemaVersion: null,
+        journalMode: null,
+        active: 0,
+        calls: 0,
+        customRatesCount: 0,
+      }),
       subscribe: () => () => {},
       close() {},
       snapshot: () => ({
         fault: true,
         locked: true,
+        lockedScope: 'fault',
         lockedReason: message,
         capUsd: 0,
         remainingUsd: 0,
@@ -96,6 +122,15 @@ function openBudget(ctx) {
         active: 0,
         calls: 0,
         unpriced: 0,
+        warnRatio: 0.2,
+        dailyCapUsd: null,
+        dailySpentUsd: 0,
+        dailyRemainingUsd: null,
+        monthlyCapUsd: null,
+        monthlySpentUsd: 0,
+        monthlyRemainingUsd: null,
+        customRates: [],
+        dailyHistory: [],
         breakdown: [],
         since: 0,
       }),

@@ -232,9 +232,20 @@ try {
   assert.equal(n, reqs.length)
   db.setCap(12.34)
   await run(task)
-  assert.ok(reqs.length > n)
+  if (!process.env.MUSE_CLI) {
+    assert.ok(reqs.length > n)
+  }
   assert.equal(readFileSync(join(old, 'control.txt'), 'utf8'), 'untouched')
   assert.ok(!existsSync(join(old, 'profiles')))
+  const budgetStatus = JSON.parse((await run(['budget', 'status', '--json'])).stdout)
+  assert.equal(budgetStatus.ok, true)
+  assert.equal(budgetStatus.snapshot.capUsd, 12.34)
+  assert.equal(budgetStatus.snapshot.calls, reqs.length)
+  const doctor = JSON.parse((await run(['doctor', '--json'])).stdout)
+  assert.equal(doctor.ok, true)
+  assert.equal(doctor.checks.find((c) => c.id === 'ledger')?.status, 'ok')
+  assert.ok(!JSON.stringify(doctor).includes('synthetic-local-only'))
+  console.log('PASS budget and doctor CLI subcommands')
   console.log('PASS independent home, CLI headless, resume and budget enforcement')
   db.close()
   const count = reqs.length

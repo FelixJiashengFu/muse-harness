@@ -19,27 +19,50 @@ export class CompanionGuard {
 	get spentUsd() { return this.#ledger.snapshot().spentUsd }
 	get capUsd() { return this.#ledger.snapshot().capUsd }
 	setCap(cap) { this.#ledger.setCap(cap); return this.snapshot() }
+	setDailyCap(cap) { this.#ledger.setDailyCap(cap); return this.snapshot() }
+	setMonthlyCap(cap) { this.#ledger.setMonthlyCap(cap); return this.snapshot() }
+	setCustomRate(rate) { return this.#ledger.setCustomRate(rate) }
+	removeCustomRate(provider, model) { return this.#ledger.removeCustomRate(provider, model) }
+	history(options) { return this.#ledger.history(options) }
+	exportCsv(options) { return this.#ledger.exportCsv(options) }
+	exportJson(options) { return this.#ledger.exportJson(options) }
 	reset() { this.#ledger.reset(); return this.snapshot() }
 	snapshot() {
 		const native = this.#native.snapshot()
 		const totals = this.#ledger.snapshot()
-		const locked = totals.capUsd !== null && totals.spentUsd >= totals.capUsd
-		const near = totals.capUsd !== null && totals.remainingUsd < totals.capUsd * this.#near
-		return { ...native, ...totals, emberReserveUsd:this.#ledger.emberReserveUsd, shared: true, capSource: 'panel', locked,
+		const locked = totals.locked === true || (totals.capUsd !== null && totals.spentUsd >= totals.capUsd)
+		const warnRatio = totals.warnRatio ?? this.#near
+		const caps = [totals.capUsd, totals.dailyCapUsd, totals.monthlyCapUsd].filter(n => n !== null && n !== undefined)
+		const activeCap = caps.length > 0 ? Math.min(...caps) : null
+		const near = activeCap !== null && totals.remainingUsd !== null && totals.remainingUsd < activeCap * warnRatio
+		let scopeReason = '已达到 Muse Harness 花费上限。'
+		if (totals.lockedScope === 'daily') scopeReason = '已达到 Muse Harness 今日花费上限。'
+		else if (totals.lockedScope === 'monthly') scopeReason = '已达到 Muse Harness 本月花费上限。'
+		return {
+			...native,
+			...totals,
+			emberReserveUsd: this.#ledger.emberReserveUsd,
+			shared: true,
+			capSource: 'panel',
+			locked,
 			status: locked ? 'locked' : near ? 'near' : 'ok',
 			lockedCode: locked ? 'cap-reached' : null,
-			lockedReason: totals.lockedReason ?? (locked ? '已达到 Muse Harness 花费上限。' : this.#lastError ?? null),
-			availableUsd: totals.remainingUsd }
+			lockedReason: totals.lockedReason ?? (locked ? scopeReason : this.#lastError ?? null),
+			availableUsd: totals.remainingUsd
+		}
 	}
 	evaluate(reserve) {
 		this.#native.setReserve(reserve)
 		const s = this.#ledger.snapshot()
 		const held = this.#queue[0]?.id ? this.#queue[0].amount : 0
+		const hasCap = s.capUsd !== null || s.dailyCapUsd !== null || s.monthlyCapUsd !== null
 		let reasonCode, reasonMessage
-		if (s.capUsd !== null) {
-			if (s.spentUsd >= s.capUsd) {
+		if (hasCap) {
+			if (s.locked || (s.capUsd !== null && s.spentUsd >= s.capUsd)) {
 				reasonCode = 'cap-reached'
-				reasonMessage = '已达到 Muse Harness 花费上限。'
+				if (s.lockedScope === 'daily') reasonMessage = '已达到 Muse Harness 今日花费上限。'
+				else if (s.lockedScope === 'monthly') reasonMessage = '已达到 Muse Harness 本月花费上限。'
+				else reasonMessage = '已达到 Muse Harness 花费上限。'
 			} else if (!Number.isFinite(reserve) || reserve <= 0) {
 				reasonCode = 'catalog-missing'
 				reasonMessage = '无法读取 Muse CLI 价格，请先登录 Muse CLI。'
@@ -49,22 +72,22 @@ export class CompanionGuard {
 			}
 		}
 		this.#lastError = reasonMessage
-		return {allowed: !reasonCode, reasonCode, reasonMessage, reserveUsd:reserve}
+		return { allowed: !reasonCode, reasonCode, reasonMessage, reserveUsd: reserve }
 	}
 	// The global lock follows the current cap. A transient shortage only stops the MSP session.
 	lock() { return this.snapshot() }
 	begin(modelId, steer = false) {
 		if (steer && this.#queue.length) return
 		const amount = this.reserveFor(modelId)
-		const id = this.#ledger.hold('muse-code',modelId,amount)
-		const entry = {id, amount, modelId, reported:false}
+		const id = this.#ledger.hold('muse-code', modelId, amount)
+		const entry = { id, amount, modelId, reported: false }
 		this.#queue.push(entry)
 		return entry
 	}
 	cancel(entry) {
 		const index = this.#queue.indexOf(entry)
 		if (index < 0) return
-		this.#queue.splice(index,1)
+		this.#queue.splice(index, 1)
 		if (entry.id) this.#ledger.finish(entry.id, null)
 	}
 	close() {
@@ -75,9 +98,9 @@ export class CompanionGuard {
 	#report(report, terminal) {
 		const before = this.#native.spentUsd
 		const result = terminal ? this.#native.recordTurnUsage(report) : this.#native.recordUsage(report)
-		const delta = Math.max(0,this.#native.spentUsd-before)
+		const delta = Math.max(0, this.#native.spentUsd - before)
 		const entry = this.#queue[0]
-		if (!terminal && !result.changed) return {changed:false, snapshot:this.snapshot()}
+		if (!terminal && !result.changed) return { changed: false, snapshot: this.snapshot() }
 		if (entry) {
 			if (terminal) this.#queue.shift()
 			const modelId = report.modelId ?? entry.modelId
@@ -90,7 +113,7 @@ export class CompanionGuard {
 		} else if (delta > 0) {
 			this.#ledger.reconcile(undefined, report.modelId, delta, true, null)
 		}
-		return {changed:true, snapshot:this.snapshot()}
+		return { changed: true, snapshot: this.snapshot() }
 	}
 	recordUsage(report) { return this.#report(report, false) }
 	recordTurnUsage(report) { return this.#report(report, true) }

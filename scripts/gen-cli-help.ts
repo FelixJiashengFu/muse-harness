@@ -63,7 +63,7 @@ function addAlias(page: HelpPage, invocation: string, path: ReadonlySet<HelpPage
  * @returns launcher help, plugin help, then each profile's shorthand and `--profile` forms in sorted profile order.
  */
 export function topLevelHelpArgs(profiles: readonly string[]): string[][] {
-  return [[], ['plugin'], ...[...profiles].sort().flatMap(profile => [[profile], ['--profile', profile]])]
+  return [[], ['plugin'], ['budget'], ['doctor'], ...[...profiles].sort().flatMap(profile => [[profile], ['--profile', profile]])]
 }
 
 /**

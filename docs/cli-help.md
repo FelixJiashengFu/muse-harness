@@ -11,6 +11,20 @@ Run `pnpm run gen-cli-help` to regenerate; run `pnpm run verify-cli-help` to che
 
 - [`dsh`](#dsh)
 - [`dsh plugin`](#dsh-plugin)
+- [`dsh budget`](#dsh-budget)
+- [`dsh budget status`](#dsh-budget-status)
+- [`dsh budget cap`](#dsh-budget-cap)
+- [`dsh budget pause`](#dsh-budget-pause)
+- [`dsh budget daily`](#dsh-budget-daily)
+- [`dsh budget monthly`](#dsh-budget-monthly)
+- [`dsh budget reset`](#dsh-budget-reset)
+- [`dsh budget rate`](#dsh-budget-rate)
+- [`dsh budget rate list`](#dsh-budget-rate-list)
+- [`dsh budget rate set`](#dsh-budget-rate-set)
+- [`dsh budget rate remove`](#dsh-budget-rate-remove)
+- [`dsh budget history`](#dsh-budget-history)
+- [`dsh budget export`](#dsh-budget-export)
+- [`dsh doctor`](#dsh-doctor)
 - [`dsh acp`](#dsh-acp)
 - [`dsh cua-mcp`](#dsh-cua-mcp)
 - [`dsh headless`](#dsh-headless)
@@ -27,6 +41,8 @@ Invocations: `dsh --help`
 ```text
 Usage: dsh [--profile] <name> [options] [app-args...]
        dsh plugin --profile <name> <pnpm-args...>
+       dsh budget [command] [options]
+       dsh doctor [options]
 
 dsh: boot a DeepSeek Harness profile — an ordered stack of plugin-bundle patch
 layers under your own overrides.
@@ -57,6 +73,8 @@ Examples:
   dsh tui --resume <session>                arguments after the launcher flags reach the app
   dsh web --help                            the web app's own flags and help
   dsh plugin --profile tui add <package>    install a plugin into the tui profile
+  dsh budget status                         inspect spending caps, custom rates, and breakdown
+  dsh doctor                                run read-only ledger, credential, and CLI checks
 
 ```
 
@@ -79,6 +97,271 @@ Options:
   --profile <name>  the profile whose plugins to manage (initialized on first
                     use)
   -h, --help        show this help
+```
+
+<a id="dsh-budget"></a>
+## `dsh budget`
+
+Invocations: `dsh budget --help`, `dsh budget help --help`
+
+```text
+Usage: dsh budget [options] [command]
+
+Inspect and configure the shared Muse Harness USD spending ledger.
+
+Options:
+  -h, --help                  show this help
+
+Commands:
+  status [options]            show current spending, limits, and active
+                              reservations
+  cap [options] <amount>      set the total USD spending cap, or "off" with
+                              --yes to remove it
+  pause [options]             pause all new guarded model requests by setting
+                              the total cap to $0
+  daily [options] <amount>    set the rolling daily USD spending cap, or "off"
+                              to clear it
+  monthly [options] <amount>  set the rolling monthly USD spending cap, or "off"
+                              to clear it
+  reset [options]             clear local spend totals and history (requires
+                              --yes; never alters provider bills)
+  rate                        manage custom USD pricing and free local-model
+                              allowlist entries
+  history [options]           show recent daily spend aggregates and settled
+                              call events
+  export [options]            export ledger events and summary as CSV or JSON
+  help [command]              display help for command
+```
+
+<a id="dsh-budget-status"></a>
+## `dsh budget status`
+
+Invocations: `dsh budget status --help`
+
+```text
+Usage: dsh budget status [options]
+
+show current spending, limits, and active reservations
+
+Options:
+  --home <dir>  override the Muse Harness home directory
+  --json        output machine-readable JSON
+  -h, --help    show this help
+```
+
+<a id="dsh-budget-cap"></a>
+## `dsh budget cap`
+
+Invocations: `dsh budget cap --help`
+
+```text
+Usage: dsh budget cap [options] <amount>
+
+set the total USD spending cap, or "off" with --yes to remove it
+
+Options:
+  --yes         confirm removing the spending cap when passing "off"
+  --home <dir>  override the Muse Harness home directory
+  --json        output machine-readable JSON
+  -h, --help    show this help
+```
+
+<a id="dsh-budget-pause"></a>
+## `dsh budget pause`
+
+Invocations: `dsh budget pause --help`
+
+```text
+Usage: dsh budget pause [options]
+
+pause all new guarded model requests by setting the total cap to $0
+
+Options:
+  --home <dir>  override the Muse Harness home directory
+  --json        output machine-readable JSON
+  -h, --help    show this help
+```
+
+<a id="dsh-budget-daily"></a>
+## `dsh budget daily`
+
+Invocations: `dsh budget daily --help`
+
+```text
+Usage: dsh budget daily [options] <amount>
+
+set the rolling daily USD spending cap, or "off" to clear it
+
+Options:
+  --home <dir>  override the Muse Harness home directory
+  --json        output machine-readable JSON
+  -h, --help    show this help
+```
+
+<a id="dsh-budget-monthly"></a>
+## `dsh budget monthly`
+
+Invocations: `dsh budget monthly --help`
+
+```text
+Usage: dsh budget monthly [options] <amount>
+
+set the rolling monthly USD spending cap, or "off" to clear it
+
+Options:
+  --home <dir>  override the Muse Harness home directory
+  --json        output machine-readable JSON
+  -h, --help    show this help
+```
+
+<a id="dsh-budget-reset"></a>
+## `dsh budget reset`
+
+Invocations: `dsh budget reset --help`
+
+```text
+Usage: dsh budget reset [options]
+
+clear local spend totals and history (requires --yes; never alters provider
+bills)
+
+Options:
+  --yes         confirm clearing local spending totals
+  --home <dir>  override the Muse Harness home directory
+  --json        output machine-readable JSON
+  -h, --help    show this help
+```
+
+<a id="dsh-budget-rate"></a>
+## `dsh budget rate`
+
+Invocations: `dsh budget rate --help`, `dsh budget rate help --help`
+
+```text
+Usage: dsh budget rate [options] [command]
+
+manage custom USD pricing and free local-model allowlist entries
+
+Options:
+  -h, --help                           show this help
+
+Commands:
+  list [options]                       list configured custom and free model
+                                       rates
+  set [options] <provider> <model>     configure custom per-1M-token USD pricing
+                                       or mark a local/free route with --free
+  remove [options] <provider> <model>  remove a custom or free model rate
+                                       override
+  help [command]                       display help for command
+```
+
+<a id="dsh-budget-rate-list"></a>
+## `dsh budget rate list`
+
+Invocations: `dsh budget rate list --help`
+
+```text
+Usage: dsh budget rate list [options]
+
+list configured custom and free model rates
+
+Options:
+  --home <dir>  override the Muse Harness home directory
+  --json        output machine-readable JSON
+  -h, --help    show this help
+```
+
+<a id="dsh-budget-rate-set"></a>
+## `dsh budget rate set`
+
+Invocations: `dsh budget rate set --help`
+
+```text
+Usage: dsh budget rate set [options] <provider> <model>
+
+configure custom per-1M-token USD pricing or mark a local/free route with --free
+
+Options:
+  --free                 mark this route as free ($0 cost, allowed while
+                         non-zero caps are active)
+  --input <usd>          input USD per 1M tokens (default: "0")
+  --output <usd>         output USD per 1M tokens (default: "0")
+  --cache-read <usd>     cache read USD per 1M tokens
+  --cache-write <usd>    cache write USD per 1M tokens
+  --context <tokens>     context window in tokens (default: "128000")
+  --max-tokens <tokens>  max output tokens (default: "16384")
+  --home <dir>           override the Muse Harness home directory
+  --json                 output machine-readable JSON
+  -h, --help             show this help
+```
+
+<a id="dsh-budget-rate-remove"></a>
+## `dsh budget rate remove`
+
+Invocations: `dsh budget rate remove --help`
+
+```text
+Usage: dsh budget rate remove [options] <provider> <model>
+
+remove a custom or free model rate override
+
+Options:
+  --home <dir>  override the Muse Harness home directory
+  --json        output machine-readable JSON
+  -h, --help    show this help
+```
+
+<a id="dsh-budget-history"></a>
+## `dsh budget history`
+
+Invocations: `dsh budget history --help`
+
+```text
+Usage: dsh budget history [options]
+
+show recent daily spend aggregates and settled call events
+
+Options:
+  --days <n>    number of trailing days to include (default: "30")
+  --limit <n>   maximum individual events to include (default: "50")
+  --home <dir>  override the Muse Harness home directory
+  --json        output machine-readable JSON
+  -h, --help    show this help
+```
+
+<a id="dsh-budget-export"></a>
+## `dsh budget export`
+
+Invocations: `dsh budget export --help`
+
+```text
+Usage: dsh budget export [options]
+
+export ledger events and summary as CSV or JSON
+
+Options:
+  --format <type>  output format: csv or json (default: "json")
+  --days <n>       restrict export to the last N days
+  --out <path>     write exported bytes to a file instead of stdout
+  --home <dir>     override the Muse Harness home directory
+  -h, --help       show this help
+```
+
+<a id="dsh-doctor"></a>
+## `dsh doctor`
+
+Invocations: `dsh doctor --help`
+
+```text
+Usage: dsh doctor [options]
+
+Run read-only diagnostics for Muse Harness home, ledger, credentials, and Muse
+Code CLI.
+
+Options:
+  --home <dir>  override the Muse Harness home directory
+  --json        output machine-readable JSON
+  -h, --help    show this help
 ```
 
 <a id="dsh-acp"></a>

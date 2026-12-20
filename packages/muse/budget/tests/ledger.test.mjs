@@ -205,10 +205,162 @@ test('a broken ledger leaves a live deny-only budget in Cordis instead of removi
   assert.equal(db.snapshot().fault, true)
   assert.equal(db.snapshot().locked, true)
   assert.throws(() => db.setCap(null), /账本/)
+  assert.throws(() => db.setDailyCap(5), /账本/)
+  assert.throws(() => db.setMonthlyCap(20), /账本/)
+  assert.throws(() => db.setCustomRate({ provider: 'ollama', model: '*', free: true }), /账本/)
   assert.throws(() => db.reset(), /账本/)
+  assert.equal(db.quote(route), null)
+  assert.deepEqual(db.listCustomRates(), [])
+  assert.deepEqual(db.history(), { daily: [], events: [] })
+  db.finish('missing', null)
+  db.release('missing')
   const result = await collect(
     handlers.get('llm/stream')(route, () => assert.fail('unexpected network dispatch')),
   )
   assert.equal(result[0].reason.failure.code, 'MUSE_BUDGET')
   handlers.get('dispose')()
+})
+
+test('WAL mode is active and migrates an existing v1 ledger cleanly to v2', async (t) => {
+  const f = fixture(t)
+  const { DatabaseSync } = await import('node:sqlite')
+  const legacy = new DatabaseSync(join(f.root, 'muse-spend.sqlite'))
+  legacy.exec(`
+    CREATE TABLE settings (id INTEGER PRIMARY KEY CHECK(id=1), cap INTEGER CHECK(cap>=0),
+      since INTEGER NOT NULL, revision INTEGER NOT NULL) STRICT;
+    CREATE TABLE tickets (id TEXT PRIMARY KEY, pid INTEGER NOT NULL, amount INTEGER NOT NULL CHECK(amount>=0),
+      label TEXT NOT NULL, priced INTEGER NOT NULL, started INTEGER NOT NULL) STRICT;
+    CREATE TABLE totals (label TEXT PRIMARY KEY, cost INTEGER NOT NULL CHECK(cost>=0),
+      uncertain INTEGER NOT NULL CHECK(uncertain>=0), calls INTEGER NOT NULL, unpriced INTEGER NOT NULL) STRICT;
+    INSERT INTO settings VALUES(1, 5000000000, 1234567890, 3);
+    INSERT INTO totals VALUES('meta/muse-ember-1.1', 120000000, 0, 2, 0);
+    PRAGMA user_version=1;
+  `)
+  legacy.close()
+
+  const db = f.open()
+  const snap = db.snapshot()
+  const diag = db.diagnostics()
+  assert.equal(diag.schemaVersion, 2)
+  assert.equal(diag.journalMode, 'wal')
+  assert.equal(snap.capUsd, 5)
+  assert.equal(snap.spentUsd, 0.12)
+  assert.equal(snap.calls, 2)
+  assert.equal(snap.dailyCapUsd, null)
+  assert.equal(snap.monthlyCapUsd, null)
+})
+
+test('daily and monthly rolling caps enforce limits and reset automatically on period rollover', (t) => {
+  const f = fixture(t)
+  let clock = new Date('2026-12-20T10:00:00').getTime()
+  const db = new Ledger(f.root, { now: () => clock })
+  try {
+    db.setCap(100)
+    db.setDailyCap(0.5)
+    db.setMonthlyCap(0.8)
+
+    const t1 = db.hold('meta', 'muse-ember-1.1', 0.3)
+    db.finish(t1, 0.3, { inputTokens: 100, outputTokens: 50 })
+    assert.equal(db.snapshot().dailySpentUsd, 0.3)
+    assert.equal(db.snapshot().dailyRemainingUsd, 0.2)
+    assert.throws(() => db.hold('meta', 'muse-ember-1.1', 0.21), /预留/)
+
+    const t2 = db.hold('meta', 'muse-ember-1.1', 0.2)
+    db.finish(t2, 0.2, { inputTokens: 80, outputTokens: 40 })
+    const dayLocked = db.snapshot()
+    assert.equal(dayLocked.locked, true)
+    assert.equal(dayLocked.lockedScope, 'daily')
+    assert.throws(() => db.hold('meta', 'muse-ember-1.1', 0.01), /今日花费上限/)
+
+    // Cross midnight -> daily spend resets, monthly still carries $0.50.
+    clock = new Date('2026-12-21T00:05:00').getTime()
+    const nextDay = db.snapshot()
+    assert.equal(nextDay.locked, false)
+    assert.equal(nextDay.dailySpentUsd, 0)
+    assert.equal(nextDay.monthlySpentUsd, 0.5)
+    assert.equal(nextDay.remainingUsd, 0.3)
+
+    const t3 = db.hold('meta', 'muse-ember-1.1', 0.3)
+    db.finish(t3, 0.3, { inputTokens: 90, outputTokens: 45 })
+    const monthLocked = db.snapshot()
+    assert.equal(monthLocked.locked, true)
+    assert.equal(monthLocked.lockedScope, 'monthly')
+    assert.throws(() => db.hold('meta', 'muse-ember-1.1', 0.01), /本月花费上限/)
+
+    // Cross month -> both daily and monthly reset while total cap keeps cumulative spend.
+    clock = new Date('2027-01-01T08:00:00').getTime()
+    const nextMonth = db.snapshot()
+    assert.equal(nextMonth.locked, false)
+    assert.equal(nextMonth.dailySpentUsd, 0)
+    assert.equal(nextMonth.monthlySpentUsd, 0)
+    assert.equal(nextMonth.spentUsd, 0.8)
+  } finally {
+    db.close()
+  }
+})
+
+test('custom model pricing and free local allowlist work under active caps while $0 still pauses', async (t) => {
+  const db = fixture(t).open()
+  const localRoute = { provider: 'ollama', model: 'qwen3-coder:32b' }
+  const next = async function* () {
+    yield { type: 'usage', usage: { inputTokens: 1000, outputTokens: 500 } }
+    yield finish
+  }
+
+  // Unconfigured local route is blocked while cap is active.
+  const denied = await collect(guardStream(db, localRoute, next))
+  assert.equal(denied[0].reason.failure.code, 'MUSE_BUDGET')
+
+  // Mark provider wildcard free -> allowed with $0 cost under $10 cap.
+  db.setCustomRate({ provider: 'ollama', model: '*', free: true })
+  const ok = await collect(guardStream(db, localRoute, next))
+  assert.equal(ok.at(-1).reason.kind, 'stop')
+  assert.equal(db.snapshot().spentUsd, 0)
+  assert.equal(db.snapshot().calls, 1)
+
+  // Explicit $0 pause still blocks free routes.
+  db.setCap(0)
+  const paused = await collect(guardStream(db, localRoute, next))
+  assert.equal(paused[0].reason.failure.code, 'MUSE_BUDGET')
+
+  // Custom paid rate for a relay model.
+  db.setCap(10)
+  db.setCustomRate({
+    provider: 'openrouter',
+    model: 'custom/pro',
+    inputUsd: 2,
+    outputUsd: 10,
+    contextWindow: 100000,
+    maxTokens: 10000,
+  })
+  const paid = await collect(
+    guardStream(db, { provider: 'openrouter', model: 'custom/pro' }, next),
+  )
+  assert.equal(paid.at(-1).reason.kind, 'stop')
+  // 1000 * 2 / 1e6 + 500 * 10 / 1e6 = 0.002 + 0.005 = 0.007
+  assert.equal(db.snapshot().spentUsd, 0.007)
+
+  assert.equal(db.removeCustomRate('ollama', '*'), true)
+  assert.equal(db.removeCustomRate('ollama', '*'), false)
+  const blockedAgain = await collect(guardStream(db, localRoute, next))
+  assert.equal(blockedAgain[0].reason.failure.code, 'MUSE_BUDGET')
+})
+
+test('history and CSV/JSON export neutralize formula prefixes and preserve token counts', (t) => {
+  const db = fixture(t).open()
+  const ticket = db.hold('=cmd', 'evil,model"x', 0.5)
+  db.finish(ticket, 0.05, { inputTokens: 1200, outputTokens: 300, cacheReadTokens: 200, cacheWriteTokens: 50 })
+
+  const hist = db.history({ days: 7, limit: 10 })
+  assert.equal(hist.daily.length, 1)
+  assert.equal(hist.daily[0].inputTokens, 1200)
+  assert.equal(hist.daily[0].outputTokens, 300)
+  assert.equal(hist.events.length, 1)
+
+  const csv = db.exportCsv()
+  assert.ok(csv.startsWith('timestamp,day,label,cost_usd,'))
+  assert.ok(csv.includes(`"'=cmd/evil,model""x"`), csv)
+  const parsed = JSON.parse(db.exportJson())
+  assert.equal(parsed.snapshot.spentUsd, 0.05)
+  assert.equal(parsed.history.events.length, 1)
 })

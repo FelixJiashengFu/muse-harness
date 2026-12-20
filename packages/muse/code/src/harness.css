@@ -270,3 +270,88 @@ dialog.mh-budget:not([open]) {
 .mh-settings .mh-split {
   gap: 12px;
 }
+.mh-budget .mh-periods {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--mh-edge);
+  font-size: 11px;
+}
+.mh-budget .mh-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mh-budget .mh-tools button {
+  border-color: var(--mh-edge);
+  font-size: 12px;
+  min-height: 28px;
+  padding: 3px 8px;
+}
+.mh-budget .mh-tools button[aria-pressed='true'] {
+  background: var(--mh-soft);
+  border-color: var(--mh-accent);
+  color: var(--mh-accent);
+}
+.mh-budget .mh-subpanel {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--mh-edge);
+  border-radius: 12px;
+  background: var(--mh-soft);
+}
+.mh-budget .mh-period-row {
+  display: grid;
+  grid-template-columns: 1fr minmax(72px, 96px) auto auto;
+  align-items: center;
+  gap: 6px;
+}
+.mh-budget .mh-period-name {
+  font-size: 12px;
+  font-weight: 500;
+}
+.mh-budget .mh-subpanel input:not([type='checkbox']) {
+  width: auto;
+  min-width: 0;
+  height: 32px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.mh-budget .mh-rate-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.mh-budget .mh-rate-list {
+  display: grid;
+  gap: 4px;
+}
+.mh-budget .mh-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.mh-budget .mh-check input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  padding: 0;
+}
+.mh-budget .mh-subhead {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mh-ink);
+  margin-top: 6px;
+}
+@media (max-width: 420px) {
+  .mh-budget .mh-period-row,
+  .mh-budget .mh-rate-grid {
+    grid-template-columns: 1fr;
+  }
+}

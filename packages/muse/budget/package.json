@@ -12,13 +12,16 @@
   "main": "index.js",
   "exports": {
     ".": "./index.js",
-    "./ledger": "./ledger.js",
+    "./ledger": {
+      "types": "./ledger.d.ts",
+      "default": "./ledger.js"
+    },
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
   "files": [
     "*.js",
-    "index.d.ts",
+    "*.d.ts",
     "locale/*.json"
   ],
   "dependencies": {

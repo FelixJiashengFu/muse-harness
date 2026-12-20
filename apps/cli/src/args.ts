@@ -58,6 +58,24 @@ interface PluginInvocation {
 }
 
 /**
+ * Manage or inspect the shared USD spending ledger (`dsh budget ...`).
+ */
+interface BudgetInvocation {
+  mode: 'budget'
+  /** Arguments following `budget`, forwarded verbatim to {@link runBudget}. */
+  args: string[]
+}
+
+/**
+ * Run read-only environment and ledger diagnostics (`dsh doctor ...`).
+ */
+interface DoctorInvocation {
+  mode: 'doctor'
+  /** Arguments following `doctor`, forwarded verbatim to {@link runDoctor}. */
+  args: string[]
+}
+
+/**
  * {@link parseDshArgs} has already printed help, the version, or usage
  * diagnostics. The caller sets `process.exitCode` and returns so Node drains
  * V8 background tasks instead of blocking in `process.exit`.
@@ -68,7 +86,14 @@ interface ExitInvocation {
 }
 
 /** The resolved `dsh` invocation. */
-export type DshInvocation = ProfileInvocation | DumpConfigInvocation | DumpConfigSchemaInvocation | PluginInvocation | ExitInvocation
+export type DshInvocation =
+  | ProfileInvocation
+  | DumpConfigInvocation
+  | DumpConfigSchemaInvocation
+  | PluginInvocation
+  | BudgetInvocation
+  | DoctorInvocation
+  | ExitInvocation
 
 /** Launcher flags for profile boot and configuration dumps. */
 interface BootOptions {
@@ -107,6 +132,8 @@ Examples:
   dsh tui --resume <session>                arguments after the launcher flags reach the app
   dsh web --help                            the web app's own flags and help
   dsh plugin --profile tui add <package>    install a plugin into the tui profile
+  dsh budget status                         inspect spending caps, custom rates, and breakdown
+  dsh doctor                                run read-only ledger, credential, and CLI checks
 `
 
 /**
@@ -155,6 +182,12 @@ function resolveBoot(program: Command, profile: string, options: BootOptions, ar
  */
 export function parseDshArgs(argv: readonly string[], version: string, manageDesktopProfile = false): DshInvocation {
   const first = argv[0]
+  if (first === 'budget') {
+    return { mode: 'budget', args: argv.slice(1) }
+  }
+  if (first === 'doctor') {
+    return { mode: 'doctor', args: argv.slice(1) }
+  }
   let resolved: DshInvocation | undefined
   // Annotated, not inferred: the actions below call back into `program`, and an
   // inferred type would be circular through its own chain.
@@ -162,7 +195,7 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
   program
     .name('dsh')
     .version(version, '-V, --version', 'output the version number')
-    .usage('[--profile] <name> [options] [app-args...]\n       dsh plugin --profile <name> <pnpm-args...>')
+    .usage('[--profile] <name> [options] [app-args...]\n       dsh plugin --profile <name> <pnpm-args...>\n       dsh budget [command] [options]\n       dsh doctor [options]')
     .description('dsh: boot a DeepSeek Harness profile — an ordered stack of plugin-bundle patch layers under your own overrides.')
     .addHelpText('after', HELP_EXAMPLES)
     .exitOverride()
