@@ -55,6 +55,24 @@ Set the amount in **Settings → Spending limit** or select the amount beside th
 
 The included Ember 1.1 rates reserve approximately **$0.257** for the full window and maximum output. A lower cap may prevent even one new call. Check [Meta pricing](https://dev.meta.ai/products/meta-model-api) and the amount shown in the app.
 
+### CLI budget controls & diagnostics
+
+Manage the same SQLite ledger and run offline health checks from any terminal (replace `pnpm muse` with `muse-harness` in packaged builds):
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm muse budget status [--json]` | Show total/daily/monthly limits, spend, reservations, and breakdown |
+| `pnpm muse budget cap <amount\|off --yes>` | Set the total cap (or remove it with `--yes`) |
+| `pnpm muse budget pause` | Set total cap to `$0` to pause new guarded requests |
+| `pnpm muse budget daily <amount\|off>` | Set or clear the rolling daily limit |
+| `pnpm muse budget monthly <amount\|off>` | Set or clear the rolling monthly limit |
+| `pnpm muse budget rate set ollama "*" --free` | Allow local/free models at `$0` under active caps |
+| `pnpm muse budget rate set <provider> <model> --input <usd> --output <usd>` | Configure custom per-1M-token USD pricing |
+| `pnpm muse budget history [--days 30] [--json]` | View recent daily spend aggregates and call events |
+| `pnpm muse budget export --format csv\|json [--out file]` | Export ledger records (CSV escapes formula prefixes) |
+| `pnpm muse budget reset --yes` | Clear local totals and history after active calls finish |
+| `pnpm muse doctor [--json]` | Check Node runtime, data home, ledger health, credential presence (no secrets printed), Muse CLI, and Computer Use |
+
 ## Data and privacy
 
 - Main chat uses Meta by default. Submitted messages, context, file content shared with the model and tool results go to `https://api.meta.ai/v1/responses`. Titles and context compaction can also trigger requests. Changing providers routes subsequent requests to the selected service. Review the context and permissions before sending.

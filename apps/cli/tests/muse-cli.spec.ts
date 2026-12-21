@@ -131,7 +131,7 @@ describe('dsh doctor CLI', () => {
     const secret = 'meta-secret-token-should-never-appear-12345'
     const io = captureStreams()
     const code = await runDoctor(['--home', home, '--json'], {
-      version: '0.3.0-rc.2',
+      version: '0.3.1',
       stdout: io.stdout,
       stderr: io.stderr,
       env: { ...process.env, META_API_KEY: secret },
@@ -149,7 +149,7 @@ describe('dsh doctor CLI', () => {
     writeFileSync(join(home, 'muse-spend.sqlite'), 'broken')
     const io = captureStreams()
     const code = await runDoctor(['--home', home, '--json'], {
-      version: '0.3.0-rc.2',
+      version: '0.3.1',
       stdout: io.stdout,
       stderr: io.stderr,
       env: { ...process.env, META_API_KEY: undefined },

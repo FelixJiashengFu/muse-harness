@@ -53,6 +53,24 @@ Muse Harness 是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepsee
 
 当前内置的 Ember 1.1 目录按完整上下文和最大输出预留约 **0.257 美元**，实际使用金额在调用结束后计算。极低的上限可能连一条新消息都无法发送。查看 [Meta 的官方价格](https://dev.meta.ai/products/meta-model-api) 与设置中显示的预留金额，再决定使用哪个上限。
 
+### 命令行预算管理与自检
+
+在终端直接管理同一份 SQLite 账本并运行离线诊断（安装包中可将 `pnpm muse` 替换为 `muse-harness`）：
+
+| 命令 | 说明 |
+| --- | --- |
+| `pnpm muse budget status [--json]` | 查看总/日/月上限、累计花费、预留额与分模型统计 |
+| `pnpm muse budget cap <amount\|off --yes>` | 设置总上限（传 `off --yes` 可解除上限） |
+| `pnpm muse budget pause` | 将总上限设为 `$0` 暂停新调用 |
+| `pnpm muse budget daily <amount\|off>` | 设置或清除每日滚动上限 |
+| `pnpm muse budget monthly <amount\|off>` | 设置或清除每月滚动上限 |
+| `pnpm muse budget rate set ollama "*" --free` | 将本地/免费模型加入白名单，开启上限时按 `$0` 放行 |
+| `pnpm muse budget rate set <provider> <model> --input <usd> --output <usd>` | 为中转或自定义模型设置单价（美元/百万 tokens） |
+| `pnpm muse budget history [--days 30] [--json]` | 查看近期按日汇总与已结算调用明细 |
+| `pnpm muse budget export --format csv\|json [--out file]` | 导出账本记录（CSV 自动转义公式前缀） |
+| `pnpm muse budget reset --yes` | 无进行中请求时清空本地累计与历史记录 |
+| `pnpm muse doctor [--json]` | 只读检测 Node 环境、数据目录、账本健康、凭据存在性（不输出密钥值）、Muse CLI 与电脑操作依赖 |
+
 ## 数据与隐私
 
 - 主对话默认使用 Meta。提交任务后，应用会把本轮消息、相关对话上下文、提供给模型的文件内容和工具结果发送到 `https://api.meta.ai/v1/responses`。生成标题和压缩上下文也可能发起模型请求。切换提供商后，后续请求使用所选路由。发送前请检查工作区、上下文和工具权限。
