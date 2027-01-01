@@ -1,27 +1,11 @@
 /**
- * `@deepseek-ai/dsh-im-connector` — IM bots created at run time. Platform plugins register how a bot of
- * their platform runs; the connector stores each bot's record and secret, runs every enabled bot as one adapter
- * instance in the context of its platform's plugin, and provides the bot's admission rule to `ctx.im.sources`.
- *
- * Contract:
- * - **Records and secrets.** A bot record lives in the `im_connector` storage domain; its secret is the credential
- *   record `im-connector/<bot id>` (`{ kind: 'grant', payload: { secret } }`). Creation writes the secret first and
- *   removes it again when the record cannot be written; removal deletes the record first.
- * - **Admission.** Every enabled bot provides one rule (`id: im-connector:<bot id>`, `bot: <satori id>`) from its
- *   `access`, whether or not its platform is registered, so messages it admitted before a restart find their rule.
- * - **Running.** A bot runs while it is enabled and its platform is registered. Its adapter instance belongs to the
- *   context of the plugin that registered the platform: withdrawing the registration stops every bot of the platform.
- *   Changing a bot's options or secret restarts its adapter; changing its label or access does not.
- * - **Conflicts.** A bot whose Satori id another plugin already mounts does not start and reports `conflict`.
- * - **Provisioning.** A platform with a `provision` hook creates the platform application through a conversation with
- *   the human; the connector then stores the bot as `create` does. Withdrawing the registration aborts its runs.
- * - **Ordering.** Mutations and adapter starts and stops run one at a time, in call order; a provisioning run waits
- *   for the human outside that order and enters it only to store its bot.
- * - **Observation.** `observe` listeners run after each settled operation, when a bot starts loading, and when the
- *   Satori login of a stored bot is added, updated or removed; they reread the state themselves.
+ * Serializes bot mutations and lifecycle changes. Provisioning waits for human input outside that queue.
+ * Write secrets before creating records and remove records before deleting secrets. Enabled bots retain
+ * admission rules even while their platform is unavailable.
+ * @see [Manage bots](../README.md#manage-bots)
  */
 import { randomBytes } from 'node:crypto'
-import { type Context, type Fiber, Service } from '@deepseek-ai/cordis'
+import { type Context, type Fiber, type FiberState, Service } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/cordis-plugin-im-core'
 import type {} from '@deepseek-ai/dsh-credentials'
 import type { ImSourceInput } from '@deepseek-ai/dsh-im'
@@ -33,6 +17,10 @@ import { connectorDomain, type ConnectorDomain } from './state.ts'
 import type {
   ImBot, ImBotAccess, ImBotId, ImBotInput, ImBotPatch, ImBotReadiness, ImBotState, ImConnectorPlatform, ImProvisionRequest,
 } from './types.ts'
+
+/** Value mirrors of `FiberState` const enum members, which have no runtime object to import. */
+const FIBER_ACTIVE = 2 as FiberState.ACTIVE
+const FIBER_FAILED = 3 as FiberState.FAILED
 
 export * from './types.ts'
 export { ImConnectorError } from './error.ts'
@@ -195,12 +183,19 @@ export class ImConnector extends Service {
    * Run state of one bot.
    * @param id - the bot id.
    * @returns its state; a running bot reports the current Satori status of its adapter and its own user's avatar.
+   *   A starting bot whose adapter waited for services runs once its adapter has created its Satori bot, and reports
+   *   a later failure of that adapter as `failed` without notifying observers.
    * @throws ImConnectorError `not-found` for an unknown bot.
    */
   state(id: ImBotId): ImBotState {
-    const { bot, state } = this.require(id)
-    if (state.kind !== 'running') return state
+    const { bot, state, run } = this.require(id)
     const running = this.home.bots.find(candidate => candidate.id === bot.satoriId)
+    if (state.kind === 'starting' && run !== undefined) {
+      const snapshot = run.fiber.snapshot
+      if ('reason' in snapshot) return { kind: 'failed', error: messageOf(snapshot.reason) }
+      // The adapter creates its Satori bot while loading, and the login event notifies observers.
+      if (running === undefined) return state
+    } else if (state.kind !== 'running') return state
     const avatar = running?.user?.avatar
     return { kind: 'running', status: running?.status, ...avatar === undefined ? {} : { avatar } }
   }
@@ -495,14 +490,12 @@ export class ImConnector extends Service {
     }
     entry.state = { kind: 'starting' }
     this.changed()
-    const fiber = registration.ctx.plugin(registration.platform.adapter, config)
+    const fiber = registration.ctx.use(registration.platform.adapter, config)
     entry.run = { fiber, revision: entry.revision, registration }
-    try {
-      await fiber.await()
-      entry.state = { kind: 'running', status: undefined }
-    } catch (error) {
-      entry.state = { kind: 'failed', error: messageOf(error) }
-    }
+    const settled = await fiber.settle()
+    // An adapter waiting for services stays `starting`; `state()` reports its later activation or failure.
+    if (settled.state === FIBER_ACTIVE) entry.state = { kind: 'running', status: undefined }
+    else if (settled.state === FIBER_FAILED) entry.state = { kind: 'failed', error: messageOf(settled.reason) }
   }
 
   private async stop(entry: Entry): Promise<void> {

@@ -19,7 +19,7 @@ import { WelcomeNotice } from '../src/client/WelcomeNotice.tsx'
 import type { WelcomeNoticeProps } from '../src/client/WelcomeNotice.tsx'
 import { decodeWelcomeSection, WelcomeNoticeStore } from '../src/client/welcome-store.ts'
 import type { WelcomeSection } from '../src/client/welcome-store.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { de, en, es, fr, ja, pt, ru, zh } from '../src/client/locales.ts'
 import {
   WELCOME_NOTICE_ACK_FIELD, WELCOME_NOTICE_SETTINGS_NAMESPACE,
   WELCOME_NOTICE_VERSION,
@@ -107,14 +107,23 @@ function mount(
 }
 
 describe('WelcomeNotice', () => {
-  it('uses the exact owner copy in both GUI locales', () => {
+  it('uses the exact owner copy across shipped GUI locales without a hardcoded version', () => {
     expect(WELCOME_NOTICE_COPY.en).toEqual({
       title: 'Welcome to Muse Harness',
       body: 'Muse Harness is a community edition built on DeepSeek Harness. It starts with Muse Ember 1.1 at Max. Add a Meta Model API key under Settings → Models or choose another provider.\n\nThe $10 local budget is shared across chats, background calls and the Muse Code panel. Select the amount by the composer to change the limit. Only open projects you trust.',
       continueLabel: 'Continue',
     })
+    expect(WELCOME_NOTICE_COPY.zh).toEqual({
+      title: '欢迎使用 Muse Harness',
+      body: '这是基于 DeepSeek Harness 的独立社区版。新会话默认使用 Muse Ember 1.1 和 Max 推理。你可以在「设置 → 模型」配置 Meta API 密钥或选择其他模型。\n\n主对话、后台请求与 Muse Code 侧栏共享 10 美元的本地预算。点击输入框旁的金额可随时修改上限。只打开你信任的项目。',
+      continueLabel: '继续',
+    })
     expect(en.welcomeBody).toBe(WELCOME_NOTICE_COPY.en.body)
     expect(zh.welcomeBody).toBe(WELCOME_NOTICE_COPY.zh.body)
+    for (const locale of [en, zh, ja, es, fr, de, ru, pt]) {
+      expect(locale.welcomeBody).not.toContain('0.2')
+      expect(locale.welcomeBody).toContain('Muse Ember 1.1')
+    }
   })
 
   it('renders one blocking modal action and focuses the title', async () => {

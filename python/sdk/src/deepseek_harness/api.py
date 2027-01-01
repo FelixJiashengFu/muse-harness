@@ -47,7 +47,7 @@ class DeepSeekHarnessConfig:
             use_muse = self.model.startswith("muse-") or (not self.model and not legacy)
             self.provider = "meta" if use_muse else "deepseek-official"
         if not self.model:
-            self.model = "muse-ember-1.1" if self.provider == "meta" else "deepseek-v4-flash"
+            self.model = "muse-ember-1.1" if self.provider == "meta" else "deepseek-flash"
         if self.reasoning_effort is None and self.provider == "meta" and self.model == "muse-ember-1.1":
             self.reasoning_effort = "max"
 

@@ -17,6 +17,8 @@ Muse Harness is an independent community distribution of [DeepSeek Harness](http
 
 The project is unaffiliated with Meta and DeepSeek. Open only workspaces you trust. Review permissions before running commands, uploading or sharing files. [Safety guide](SAFETY.md)
 
+**Upstream version**　[DSH v0.4.1-alpha.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.2) is a prerelease. You can edit and save UTF-8 files in the sidebar, expand long drafts and delete sessions. Deleting a session also removes its subagents, side conversations and scheduled tasks. Back up `~/.muse-harness` before upgrading.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="muse/images/dark.png">
   <img src="muse/images/home.png" alt="Muse Harness with the sky-blue icon, a $10 budget and Muse Ember 1.1 at Max">
@@ -104,4 +106,4 @@ See [ACP and SDK defaults](muse/DEVELOPMENT.md#模型选择与数据目录). Try
 | Concurrent reservations and spending | [Stream guard and SQLite ledger](packages/muse/budget) |
 | Application | [Desktop](apps/desktop) · [Web](apps/web) · [CLI](apps/cli) |
 
-Built on DeepSeek Harness [5cbf6b8](https://github.com/deepseek-ai/deepseek-harness/commit/5cbf6b8d614020bb10f4c1343b0f26c61a40767f) and dsh-muse-code [7f31e0d](https://github.com/FelixJiashengFu/dsh-muse-code/commit/7f31e0da597a792c1e49554b15274b6785e7901f). See the [MIT license](LICENSE), [Muse Code license](packages/muse/code/LICENSE), [third-party notices](THIRD_PARTY_NOTICES.md) and [Liquid Glass license](packages/muse/code/vendor/liquid-glass/LICENSE). The original package scope is retained for compatibility. This project does not publish to that scope.
+Built on DeepSeek Harness [v0.4.1-alpha.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.2) and dsh-muse-code [7f31e0d](https://github.com/FelixJiashengFu/dsh-muse-code/commit/7f31e0da597a792c1e49554b15274b6785e7901f). See the [MIT license](LICENSE), [Muse Code license](packages/muse/code/LICENSE), [third-party notices](THIRD_PARTY_NOTICES.md) and [Liquid Glass license](packages/muse/code/vendor/liquid-glass/LICENSE). The original package scope is retained for compatibility. This project does not publish to that scope.

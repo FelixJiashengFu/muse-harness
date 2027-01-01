@@ -43,7 +43,7 @@ export class DeepSeekHarness implements AsyncDisposable {
     // relative value would double-resolve (e.g. `worker` → `worker/worker`).
     this.cwd = resolve(options.cwd ?? options.processCwd ?? process.cwd())
     this.provider = options.provider ?? (options.model === undefined || options.model.startsWith('muse-') ? 'meta' : 'deepseek-official')
-    this.model = options.model ?? (this.provider === 'meta' ? 'muse-ember-1.1' : 'deepseek-v4-flash')
+    this.model = options.model ?? (this.provider === 'meta' ? 'muse-ember-1.1' : 'deepseek-flash')
     this.reasoningEffort = options.reasoningEffort ?? (this.provider === 'meta' && this.model === 'muse-ember-1.1'
       ? brandString<ReasoningEffortId>('max')
       : undefined)

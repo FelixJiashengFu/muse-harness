@@ -1,4 +1,6 @@
 import { useId } from 'react'
+import type {} from '@deepseek-ai/dsh-client-locale/client'
+import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SidebarBrandMarkOwnerProps } from '@deepseek-ai/dsh-client-ui-sidebar/client'
 
 /** Compact folded ribbon, shared by the title bar and new conversation screen. */
@@ -22,6 +24,6 @@ export function OfficialBrandMark({ size }: SidebarBrandMarkOwnerProps) {
 }
 
 /** Render a searchable text name alongside the mark. */
-export function OfficialBrandName() {
-  return <strong style={{ fontSize: 15, letterSpacing: '-0.03em' }}>Muse Harness</strong>
+export function OfficialBrandName({ t }: PropsLocale<'common'>) {
+  return <strong style={{ fontSize: 15, letterSpacing: '-0.03em' }}>{t('brand.localBuild')}</strong>
 }

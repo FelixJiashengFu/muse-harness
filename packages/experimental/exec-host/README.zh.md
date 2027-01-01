@@ -38,7 +38,7 @@ kind: "package-reference"
     host: build-box
 ```
 
-无依赖的 `lib/daemon.js` 打包文件通过 `./daemon.js` 导出，需要 Node `^24.22.3 || >=26.13.1`。[单目标 SSH 提供方](../exec-host-ssh/README.zh.md)默认在远程 `~/.cache/dsh/daemon/daemon-<协议 major>.js` 安装缺失的守护进程，协议 major 为 1 时对应 `daemon-1.js`；可选的 `daemonPath` 可指定其他绝对路径。校验、复用和替换规则，以及它如何在守护进程旁安装固定版本的 ripgrep，见该提供方文档。[SSH 配置提供方](../exec-host-ssh-config/README.zh.md)和[本地提供方](../exec-host-local/README.zh.md)各自独立提供执行主机。在目标机器上安装二进制文件的提供方共用 `@deepseek-ai/dsh-exec-host/bootstrap-releases` 导出的 `BOOTSTRAP_RELEASES`，其中包含固定版本的 Node 和 ripgrep 发布，以及每个目标构建的产物和校验和。镜像和注册表的基础 URL 由各提供方的配置指定。
+无依赖的 `lib/daemon.js` 打包文件通过 `./daemon.js` 导出，需要 Node `^24.22.3 || >=26.13.1`。[单目标 SSH 提供方](../exec-host-ssh/README.zh.md)默认在远程 `~/.cache/dsh/daemon/daemon-<协议 major>.js` 安装缺失的守护进程，协议 major 为 2 时对应 `daemon-2.js`；可选的 `daemonPath` 可指定其他绝对路径。校验、复用和替换规则，以及它如何使用目标机器 `PATH` 上的 `rg` 或在守护进程旁安装固定版本的 ripgrep，见该提供方文档。[SSH 配置提供方](../exec-host-ssh-config/README.zh.md)和[本地提供方](../exec-host-local/README.zh.md)各自独立提供执行主机。在目标机器上安装二进制文件的提供方共用 `@deepseek-ai/dsh-exec-host/bootstrap-releases` 导出的 `BOOTSTRAP_RELEASES`，其中包含固定版本的 Node 和 ripgrep 发布，以及每个目标构建的产物和校验和。镜像和注册表的基础 URL 由各提供方的配置指定。
 
 | 注册表字段 | 默认值 | 含义 |
 |---|---|---|
@@ -51,11 +51,14 @@ kind: "package-reference"
 
 两个字节上限均不得小于 1024，且 `maxFrameBytes` 不得大于 `maxMessageBytes`。完整字段参考见生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-exec-host)。
 
+<a id="registry-and-execution"></a>
 ### 注册表与执行
 
 提供方通过 `ctx.effect(() => ctx.execHosts.register(info, transport))` 将 `{ handle, displayName }` 与 `ExecHostTransport` 一同注册。`ctx.execHosts.handle(value)` 接受非空标识符，不解析其格式。句柄重复会失败；显示名称无需唯一。`list()` 返回公开元数据的快照，`get(handle)` 返回当前注册项的元数据。连接细节由提供方保管。
 
 不带载荷的 `exec-hosts/change` 事件在每次注册和每次实际生效的注销时各触发一次，触发时 `list()` 和 `get(handle)` 已反映该变化。展示执行主机的消费方（例如主机选择器）在该事件触发时重新读取 `list()`。监听器同步运行，可以注册或运行执行主机；监听器失败会被记录日志，且不会撤销该变化。
+
+等待连接的调用可以观察这次打开过程：`capabilities(handle, { signal, progress })` 接受一个带 `stage(stage)` 和 `log(level, message)` 的报告器。注册表以 `ExecHostOpenContext.progress` 的形式把同一类报告器交给每个传输实现，并把每条报告送达等待这次打开的各个调用；在打开进行中加入的调用首先收到这次打开当前所处的阶段，加入时连接已经打开的调用收不到任何报告。阶段是 `connect`、`platform`、`node`、`daemon`、`ripgrep` 或 `start` 之一，在打开过程进入该阶段时报告：传输实现报告自身的阶段，可以省略某个阶段，注册表在认证守护进程之前报告 `start`。日志行的级别为 `info`、`warn` 或 `error`，会截断到 2000 个 UTF-16 码元，且不会拆开代理对；打开失败时，其错误消息作为最后一行报告。守护进程在握手之前挂断后重新连接的调用，也会报告第二次打开。抛出异常的报告器会被记录日志，且不影响这次打开。
 
 `ctx.execHosts.define(fn, options)` 绑定函数、其结果校验和发起端处理函数，并返回 `ExecHostRunner`。发起端方法名称是定义时 `options.handlers` 的自有属性名；之后添加到该对象上的名称不会成为发起端方法，对这些名称的调用也不会得到处理，而每次发起端调用都在到达时从该对象上查找其处理函数。使用执行主机句柄、参数和 `{ signal }` 调用该运行器时，函数在该执行主机上最多运行一次。定义时不与任何执行主机通信，也不要求执行主机已注册，因此插件加载时创建的定义可用于之后在任意执行主机上的每次调用。注册表为每个注册项复用一个连接，并独立连接不同执行主机。注销提供方会移除其元数据并关闭连接。同一定义之后以同一句柄进行的调用会解析到该句柄的新注册项；已在进行的运行不会切换到替代注册项。
 
@@ -98,7 +101,7 @@ export function apply(ctx: Context): void {
 
 一次运行可以通过 `sandbox` 选项携带来自 `@deepseek-ai/dsh-sandbox` 的 `SandboxExecutionPolicy`，其中的路径是目标机器上的绝对路径；缺省表示 `danger-full-access`，而 `sessionId` 留在本机。`ctx.execHosts.capabilities(handle, { signal })` 打开或复用该执行主机的连接，并报告其守护进程提供什么：守护进程的 `platform`、其 `cwd`（未指名目录的调用应使用的 workspace 根目录）、其规范 `home` 目录，以及 `ExecHostSandboxCapability`——其 `runners` 按偏好顺序列出可用的 `bwrap` 或 `landlock` runner，并且仅当其中之一可用时其 `enforcement` 才是 `full`。报告 `none` 的守护进程仍会执行受限模式的运行：该次运行的写入受其文件围栏约束，而该次运行启动的每个命令都会以 `SANDBOX_UNAVAILABLE` 失败并指名模式和平台，而不是不加约束地运行。
 
-注册表和处理函数在发起端 dsh 进程中运行。只有函数源码和处理函数名称（由 `define` 读取一次并计算哈希）以及每次调用的参数会传到执行进程。`ExecHostContext` 提供该进程的 `fs`、与 `FileSystem` 对齐的 `files`（`ExecHostContextFiles`，基于受围栏保护的 `host.fs` 与 `host.sandbox` 运行 `@deepseek-ai/dsh-util-file-operations`）、`path`、`cwd`、`platform`、`sandbox`、不经 shell 的 `exec`、`signal`、`limits` 和 `origin`，以及 `ripgrep`：守护进程启动时指定的 ripgrep 可执行文件的绝对路径，提供方未安装时不存在该字段。`host.sandbox` 以只读方式报告本次运行的策略——其 `mode`、`enforcement`、`workspaceRoot`、`additionalWritableRoots` 和 `canWrite(path)`——而 `host.fs` 以该策略围栏每一个写入类操作：围栏先解析目标的真实路径，因此即使路径通过 `..`、符号链接或硬链接逃逸，可写根目录之外的目标仍会以 `SANDBOX_DENIED` 被拒绝。读取不受限制，`danger-full-access` 跳过该检查。函数只能引用自身参数、`ExecHostContext` 和其 `node:vm` 上下文中的全局变量。每次运行都在 worker 线程中获得全新的上下文，其中没有 `require`、`import` 或 `process`；除 JavaScript 内置对象外，上下文还提供 `setTimeout`、`clearTimeout`、`setInterval`、`clearInterval`、`queueMicrotask`、`Buffer`、`TextEncoder`、`TextDecoder`、`URL`、`URLSearchParams`、`structuredClone`、`AbortController`、`AbortSignal`、`atob`、`btoa` 和 `performance`。这些实用 API、函数的参数和 `host` 返回的值都来自 worker 的 realm，因此用该上下文自身的内置对象（如 `Uint8Array`）对这些对象执行 `instanceof` 检查时，结果可能为 false。一个 worker 每次只执行一个运行，同一 worker 上的所有运行共享相同的 worker realm 对象，例如 `Buffer`、`URL`、`host.fs` 和 `host.path`；函数若修改这些对象（例如为其属性赋值），该修改会影响该 worker 之后的运行。运行通过 `setTimeout`、`setInterval` 或 `AbortSignal.timeout` 启动、且在运行结束时仍未触发的定时器不会再触发。上下文还为 esbuild 的 `keepNames` 提供空操作 `__name`；其他生成的辅助函数必须自包含。
+注册表和处理函数在发起端 dsh 进程中运行。只有函数源码和处理函数名称（由 `define` 读取一次并计算哈希）以及每次调用的参数会传到执行进程。`ExecHostContext` 提供该进程的 `fs`、与 `FileSystem` 对齐的 `files`（`ExecHostContextFiles`，基于受围栏保护的 `host.fs` 与 `host.sandbox` 运行 `@deepseek-ai/dsh-util-file-operations`）、`path`、`cwd`、`platform`、`sandbox`、不经 shell 的 `exec`、`signal`、`limits` 和 `origin`，以及 `ripgrep`：守护进程启动时指定的 ripgrep 可执行文件的绝对路径，提供方未提供时不存在该字段。`host.sandbox` 以只读方式报告本次运行的策略——其 `mode`、`enforcement`、`workspaceRoot`、`additionalWritableRoots` 和 `canWrite(path)`——而 `host.fs` 以该策略围栏每一个写入类操作：围栏先解析目标的真实路径，因此即使路径通过 `..`、符号链接或硬链接逃逸，可写根目录之外的目标仍会以 `SANDBOX_DENIED` 被拒绝。读取不受限制，`danger-full-access` 跳过该检查。函数只能引用自身参数、`ExecHostContext` 和其 `node:vm` 上下文中的全局变量。每次运行都在 worker 线程中获得全新的上下文，其中没有 `require`、`import` 或 `process`；除 JavaScript 内置对象外，上下文还提供 `setTimeout`、`clearTimeout`、`setInterval`、`clearInterval`、`queueMicrotask`、`Buffer`、`TextEncoder`、`TextDecoder`、`URL`、`URLSearchParams`、`structuredClone`、`AbortController`、`AbortSignal`、`atob`、`btoa` 和 `performance`。这些实用 API、函数的参数和 `host` 返回的值都来自 worker 的 realm，因此用该上下文自身的内置对象（如 `Uint8Array`）对这些对象执行 `instanceof` 检查时，结果可能为 false。一个 worker 每次只执行一个运行，同一 worker 上的所有运行共享相同的 worker realm 对象，例如 `Buffer`、`URL`、`host.fs` 和 `host.path`；函数若修改这些对象（例如为其属性赋值），该修改会影响该 worker 之后的运行。运行通过 `setTimeout`、`setInterval` 或 `AbortSignal.timeout` 启动、且在运行结束时仍未触发的定时器不会再触发。上下文还为 esbuild 的 `keepNames` 提供空操作 `__name`；其他生成的辅助函数必须自包含。
 
 函数第一个参数的类型决定每次调用接受的参数；接口与类型字面量同样适用，未标注类型的参数接受任意 `ExecHostValue`。`host.origin` 的自有方法来自所属定义的 `handlers`，这些处理函数供每次调用使用，并且只接收函数发送的参数。因此，属于单次调用的发起端状态（例如某次工具调用的后台任务）需要专为该次调用创建的定义；为每次调用分别定义时，定义操作只读取处理函数名称，并对函数源码连同这些名称计算哈希，源码和处理函数名称都相同且名称顺序一致的定义共用连接中的定义缓存。这些方法的参数类型和 `await` 后的结果类型会自动推导；方法可脱离对象调用，无需接收者。请为内联处理函数的每个参数标注类型，使用 `signal` 时也须标注 `signal: AbortSignal`，以便 TypeScript 在检查函数前推导处理函数类型。TypeScript 允许标注返回 `void` 的函数返回被丢弃的值，因此其调用结果类型为 `ExecHostValue`。接收不可信输入的处理函数应接受 `unknown` 并自行校验。
 
@@ -131,7 +134,7 @@ export function apply(ctx: Context): void {
 
 ### 执行守护进程
 
-独立构建产物以 `// dsh-exec-host-daemon ` 开头，后接包含 `version`、`protocol`、`capabilities` 和 `node` 字段的 JSON，分别取自执行主机包版本、协议版本（`{ major, minor }`）、守护进程实现的能力以及仓库的 Node 引擎版本范围。协议 `major` 变化会改变已有消息的含义，两端必须一致；`minor` 变化只追加能力名称，因此对端会忽略自己不认识的名称。本版本使用协议 1.0，不列出任何能力。提供方无需执行守护进程即可检查首行；SSH 提供方还会校验整个打包文件的 SHA-256 摘要。
+独立构建产物以 `// dsh-exec-host-daemon ` 开头，后接包含 `version`、`protocol`、`capabilities` 和 `node` 字段的 JSON，分别取自执行主机包版本、协议版本（`{ major, minor }`）、守护进程实现的能力以及仓库的 Node 引擎版本范围。协议 `major` 变化会改变已有消息的含义，两端必须一致；`minor` 变化只追加能力名称，因此对端会忽略自己不认识的名称。本版本使用协议 2.0，不列出任何能力。提供方无需执行守护进程即可检查首行；SSH 提供方还会校验整个打包文件的 SHA-256 摘要。
 
 `node daemon.js serve --stdio` 通过标准输入输出服务一个连接。入口仅接受 `serve --stdio`，可选参数为 `--auth-timeout-ms` 和 `--ripgrep <绝对路径>`，后者指定运行通过 `host.ripgrep` 读取的可执行文件。SSH 和本地提供方均为每个新连接启动全新的守护进程；复用活跃通道时保留同一进程。守护进程没有常驻监听器，也不在连接之间共享状态。
 
@@ -155,7 +158,7 @@ export function apply(ctx: Context): void {
 
 提供方负责发现执行主机、启动和停止守护进程，以及任何维持执行进程存活的机制。注册表负责元数据、连接缓存和通用的对称请求通信端。每个连接均在接受运行前完成认证。每次运行发送定义哈希、定义（仅在连接尚未持有时）和参数；定义包含函数源码及其发起端方法名称，执行进程将这些方法构造为 RPC 调用。在执行进程内部，值通过 `postMessage` 结构化克隆在主线程与 worker 之间传递，错误则以其 `name`、`message` 和字符串 `code` 传递。发起端处理函数同时受其运行及该运行所属连接的作用域约束。
 
-每个帧由 4 字节大端长度和其后的 `node:v8` 编码组成，解码后再校验。编码超过 `maxFrameBytes` 的请求、`copy`、结果或错误以多个 `part` 帧传输，每帧携带其请求 id、方向、总大小和一段切片。除消息的最后一段外，每一段携带的数据至少为 1024 字节减去 `part` 帧自身字段所占的字节数。发送方在前一段写出后才将下一段排入队列，因此其他消息的帧会与之交错；接收方按 `maxMessageBytes` 检查总大小，并解码重组后的消息。通信端同时分段发送的消息，大小之和不超过 `maxMessageBytes`；更多的消息按顺序等待，直到之前的消息腾出额度，而单帧即可容纳的消息从不因额度而等待，只排在每条正在传输的消息的一个分段之后。接收方保留的仅部分接收的消息总计不超过 `maxMessageBytes`，对端若同时发送更多，接收方会关闭连接。错误帧携带所抛出错误的 `name`、`message` 和字符串 `code`。
+每个帧由 4 字节大端长度和其后的 `node:v8` 编码组成。解码前，接收端读取该编码的 V8 序列化格式版本；若对方版本高于自身支持的版本，接收端会列出两端版本并关闭连接；随后再校验解码出的帧。编码超过 `maxFrameBytes` 的请求、`copy`、结果或错误以多个 `part` 帧传输，每帧携带其请求 id、方向、总大小和一段切片。除消息的最后一段外，每一段携带的数据至少为 1024 字节减去 `part` 帧自身字段所占的字节数。发送方在前一段写出后才将下一段排入队列，因此其他消息的帧会与之交错；接收方按 `maxMessageBytes` 检查总大小，并解码重组后的消息。通信端同时分段发送的消息，大小之和不超过 `maxMessageBytes`；更多的消息按顺序等待，直到之前的消息腾出额度，而单帧即可容纳的消息从不因额度而等待，只排在每条正在传输的消息的一个分段之后。接收方保留的仅部分接收的消息总计不超过 `maxMessageBytes`，对端若同时发送更多，接收方会关闭连接。错误帧携带所抛出错误的 `name`、`message` 和字符串 `code`。
 
 相同格式的 `copy` 帧作为请求发起一次文件复制，携带请求 id、`direction`（`upload` 或 `download`）、远程路径 `path` 和传输选项 `options`；其他帧都不指明复制方向。随后文件字节以 `stream` 帧传输，每帧携带其请求 id、`reply` 标志（标记提供服务的对端发回的字节）和 `data`。发送端使 `data` 不超过 64 KiB，并使编码后的整帧不超过 `maxFrameBytes`；接收端在每一帧到达时即处理该帧，因此文件大小可以超过 `maxMessageBytes`。空的 `data` 结束数据流。在接收端以 `credit` 帧返还额度前，发送端最多可发送 32 帧。属于已结束复制的 `stream` 帧或 `credit` 帧会被忽略。复制使用普通 `result`、`error` 和 `cancel` 帧。当数据流已结束、提供服务的对端已以 `result` 应答，且请求方的文件 I/O 已完成时，复制成功。
 
@@ -207,7 +210,7 @@ export function apply(ctx: Context): void {
 - **受限策略在运行时无法放宽。** 升权留给拥有审批的工具：运行的 `host.sandbox` 是只读的，放宽后的重试是以更宽策略发起的新运行。
 - **尚无随产品交付的工具或配置使用此能力。** 现有工具继续使用各自当前的文件系统和子进程服务。
 - **没有远程进程监管器。** 守护进程使用 Node 标准库 API，只有在观察到连接关闭后才会结束其 worker 和 `exec` 进程组。如果 SSH 没有把网络故障报告给远程守护进程，它们会继续运行；被 `SIGKILL` 终止的守护进程会留下仍在运行的 `exec` 进程组。
-- **帧使用 `node:v8` 序列化格式。** Node 24 和 26 写入相同的格式版本；如果某个对端运行更新的 Node 版本，且另一端无法读取其格式，连接会因帧无法解码的错误而失败。
+- **帧使用 `node:v8` 序列化格式，其版本随 V8 运行时而非 Node.js 版本变化。** 当前 Node 24 和 26 写入格式版本 15，Node 27 与 Electron 43 及更高版本写入 16，版本不同的两端无法连接。每一端在解码前检查版本，并以列出两端格式版本的错误关闭连接。
 - **分段消息按顺序发送。** 大小接近 `maxMessageBytes` 的消息会使同一方向上之后所有单帧容纳不下的消息等待，直到该消息发送完毕。
 - **定义按连接缓存。** 每个新连接都会重新接收每个定义，其守护进程会保留收到的每个定义，直到连接关闭。没有连接心跳。调用方为停滞的工作提供取消信号；已完成的副作用不会回滚。
 

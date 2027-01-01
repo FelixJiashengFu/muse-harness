@@ -1,14 +1,7 @@
 /**
- * jsdom slot test runtime: a real small runtime — Cordis `Context`, the
- * renderer-owned `SlotRegistry`, the `ui-session` adapter, the
- * `ui-session-status` table, and the UI renderer — assembled around
- * test-owned session/workspace doubles and fail-loud file-upload and reading-mark stubs, so feature specs exercise
- * declaration, registration, scope, store, inject, rendering, updates, and
- * disposal without hand-building the machinery per suite.
- *
- * Not part of the product plugin graph (no `dsh.client`); feature packages
- * depend on it in devDependencies only. It copies no SlotCore/renderer/store
- * machinery — everything mounts the production implementations.
+ * Assembles the production slot registry and renderer around test-owned Session and workspace doubles in
+ * jsdom. Keep this runtime out of the product plugin graph.
+ * @see [Setting up a feature spec](../README.md#setting-up-a-feature-spec)
  * @module @deepseek-ai/dsh-client-test-runtime
  */
 /* oxlint-disable typescript/no-redundant-type-constituents --
@@ -16,7 +9,7 @@
  * this compilation unit sees only the runtime's 'root' row, but consumer
  * programs merge their own keys in; the rule fires on the narrow-map view. */
 import { Context, Inject } from '@deepseek-ai/cordis'
-import type { Fiber, Plugin } from '@deepseek-ai/cordis'
+import type { Fiber, Component } from '@deepseek-ai/cordis'
 import { createElement, Fragment, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { act, render, within } from '@testing-library/react'
@@ -312,35 +305,35 @@ export class SlotTestRuntime {
   static async create(): Promise<SlotTestRuntime> {
     registerDomSnapshotSerializer()
     const ctx = new Context()
-    const fiber = ctx.plugin(SlotRegistry)
-    await fiber.await()
+    const fiber = ctx.use(SlotRegistry)
+    await fiber
     const runtime = new SlotTestRuntime(ctx, ctx.get('slots') as SlotRegistry)
-    await ctx.plugin(allowAllAccessPlugin).await()
-    const responsive = ctx.plugin(StaticUiResponsive)
-    await responsive.await()
+    await ctx.use(allowAllAccessPlugin)
+    const responsive = ctx.use(StaticUiResponsive)
+    await responsive
     runtime.releaseResponsive = () => runtime.stabilizer(() => responsive.dispose())
-    await ctx.plugin({ inject: [...uiSessionInject], apply: applyUiSession }).await()
-    await ctx.plugin({ inject: [...sessionStatusInject], apply: applySessionStatus }).await()
+    await ctx.use({ inject: [...uiSessionInject], apply: applyUiSession })
+    await ctx.use({ inject: [...sessionStatusInject], apply: applySessionStatus })
     return runtime
   }
 
   /**
    * Mount a feature plugin on a real fiber. Required services are prechecked
    * so a missing provider fails loud instead of suspending the fiber forever
-   * (deliberate load-order suspension tests use `ctx.plugin` directly).
+   * (deliberate load-order suspension tests use `ctx.use` directly).
    * @param plugin - plugin value (function, class, or `{ inject, apply }` object).
    * @param config - the plugin's `apply` config, such as a {@link syncedConfig} object for a Client face with synced fields.
    * @returns handle owning the fiber's explicit disposal.
    */
-  async mount(plugin: Plugin, config?: unknown): Promise<FeatureHandle> {
+  async mount(plugin: Component, config?: unknown): Promise<FeatureHandle> {
     const required = Object.keys(Inject.resolve((plugin as { inject?: Inject }).inject))
     const missing = required.filter(name => this.ctx.get(name) === undefined)
     if (missing.length > 0) {
       throw new Error(`mount would suspend: missing service(s) ${missing.join(', ')} — provide() them first`)
     }
-    const fiber = this.ctx.plugin(plugin, config)
+    const fiber = this.ctx.use(plugin, config)
     await this.stabilizer(async () => {
-      await fiber.await()
+      await fiber
     })
     let disposed = false
     const handle: FeatureHandle = {

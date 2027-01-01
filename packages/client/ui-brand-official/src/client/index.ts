@@ -10,7 +10,7 @@ import { OfficialBrandMark, OfficialBrandName } from './Brand.tsx'
 export const inject = ['slots', 'theme']
 
 /**
- * Fill official sidebar artwork and frame the blank home with the whale decoration.
+ * Show the Muse mark in the sidebar and conversation header, with the click animation on the home screen.
  * @param ctx - Client root context.
  */
 export function apply(ctx: ClientContext): void {
@@ -23,6 +23,6 @@ export function apply(ctx: ClientContext): void {
   ctx.slots.inject('sidebar.brand.mark', () =>
     ctx.slots.inject('sidebar.brand.name', function* () {
       yield ctx.slots.register({ name: 'sidebar.brand.mark' }, OfficialBrandMark)
-      yield ctx.slots.register({ name: 'sidebar.brand.name' }, OfficialBrandName)
+      yield ctx.slots.register({ name: 'sidebar.brand.name', locale: 'common' }, OfficialBrandName)
     }))
 }

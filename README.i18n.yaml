@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
 /muse-harness:
-  en: 5631b417093c7773
-  zh: 8ae0540d75cd618b
+  en: 77a9f2ac75a9e30b
+  zh: 1443dbbf8dfb61bf
 /muse-harness/get-started:
   en: 38c1c6159cf06b33
   zh: 5af86408b333d002
@@ -21,5 +21,5 @@
   en: 5542933fe98393d3
   zh: 6a6d8c988c5e5804
 /muse-harness/source-and-licenses:
-  en: c60af5ddac8ef8df
-  zh: d4b632083c98efc0
+  en: ed7d7aabafa9fd13
+  zh: 2489ce4669f1fb1d

@@ -15,7 +15,7 @@
  *
  * The built `lib/client.js` is committed: installing the package (npm name
  * or GitHub) must work without a build step. Contributors run
- * `npm install && npm run build` after touching `src/` or `vendor/`.
+ * `pnpm --dir packages/muse/code run build` after touching `src/` or `vendor/`.
  *
  * @module dsh-muse-code/scripts/build-client
  */
@@ -25,11 +25,12 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { build } from 'esbuild'
+import client from '../tsdown.config.ts'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(HERE, '..')
 const SRC = join(ROOT, 'src')
-const ENTRY = join(SRC, 'client.tsx')
+const ENTRY = join(ROOT, client.entry)
 const CSS_ENTRY = join(SRC, 'glass.css')
 const CSS_OUT = join(SRC, 'glass-utilities.css')
 const OUT = join(ROOT, 'lib', 'client.js')
@@ -48,11 +49,11 @@ const result = await build({
 	entryPoints: [ENTRY],
 	bundle: true,
 	format: 'cjs',
-	platform: 'browser',
+	platform: client.platform,
 	target: ['es2022'],
 	jsx: 'automatic',
 	minify: true,
-	loader: { '.css': 'text' },
+	loader: client.inputOptions.moduleTypes,
 	external: ['react', 'react-dom', 'react/jsx-runtime'],
 	write: false,
 	logLevel: 'warning'

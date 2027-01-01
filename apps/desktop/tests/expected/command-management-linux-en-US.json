@@ -1,0 +1,67 @@
+{
+  "dialogs": [
+    {
+      "type": "info",
+      "title": "Manage muse-harness Command",
+      "message": "Add the muse-harness command to your terminal.",
+      "detail": "Install location: /home/user/.local/bin/muse-harness\n\nAppImage: /home/测试/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.",
+      "buttons": [
+        "Install",
+        "Cancel"
+      ],
+      "defaultId": 0,
+      "cancelId": 1
+    },
+    {
+      "type": "info",
+      "title": "Manage muse-harness Command",
+      "message": "The muse-harness command is installed.",
+      "detail": "Install location: /home/user/.local/bin/muse-harness\n\nAppImage: /home/测试/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.\n\nCurrent muse-harness command: /home/user/.local/bin/muse-harness",
+      "buttons": [
+        "Close",
+        "Repair",
+        "Remove"
+      ],
+      "defaultId": 0,
+      "cancelId": 0
+    },
+    {
+      "type": "info",
+      "title": "Manage muse-harness Command",
+      "message": "The muse-harness command needs repair.",
+      "detail": "Install location: /home/user/.local/bin/muse-harness\n\nAppImage: /home/测试/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.",
+      "buttons": [
+        "Close",
+        "Repair",
+        "Remove"
+      ],
+      "defaultId": 0,
+      "cancelId": 0
+    },
+    {
+      "type": "warning",
+      "title": "Manage muse-harness Command",
+      "message": "The muse-harness command is installed.",
+      "detail": "Install location: /home/user/.local/bin/muse-harness\n\nAppImage: /home/测试/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.\n\nCurrent muse-harness command: /opt/homebrew/bin/muse-harness\n\nAnother muse-harness takes precedence. Adjust your PATH or use the full installation path shown above.",
+      "buttons": [
+        "Close",
+        "Repair",
+        "Remove"
+      ],
+      "defaultId": 0,
+      "cancelId": 0
+    },
+    {
+      "type": "info",
+      "title": "Manage muse-harness Command",
+      "message": "Add the muse-harness command to your terminal.",
+      "detail": "Install location: /home/user/.local/bin/muse-harness\n\nAppImage: /home/测试/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.\n\nYour shell command could not be verified. An alias or another muse-harness installation may take precedence.",
+      "buttons": [
+        "Install",
+        "Cancel"
+      ],
+      "defaultId": 0,
+      "cancelId": 1
+    }
+  ]
+}

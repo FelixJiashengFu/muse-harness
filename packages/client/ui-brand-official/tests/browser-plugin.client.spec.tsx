@@ -2,6 +2,8 @@
 import { Context } from '@deepseek-ai/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
+import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import { en } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
 import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { apply, inject } from '../src/client/index.ts'
 import { OfficialBrandMark, OfficialBrandName } from '../src/client/Brand.tsx'
@@ -24,7 +26,7 @@ const HERO_HOLE = 'conversation.hero.brand.mark'
 
 async function bench(declare = true) {
   const ctx = new Context()
-  await ctx.plugin(SlotRegistry).await()
+  await ctx.use(SlotRegistry)
   // The plugin injects `theme` because the whale reads the `useTheme` standard prop that service's owner publishes.
   ctx.provide('theme', {} as never)
   const slots = ctx.get('slots') as SlotRegistry
@@ -51,7 +53,7 @@ describe('official browser-brand plugin', () => {
   it('uses the community sidebar branding in local packages and provides the same blank-home feedback', async () => {
     vi.stubEnv('DSH_CLIENT_BUILD_PROFILE', 'local')
     const subject = await bench()
-    await subject.ctx.plugin({ inject: [...inject], apply }).await()
+    await subject.ctx.use({ inject: [...inject], apply })
     expect(subject.slots.entries('sidebar.brand.mark')).toHaveLength(1)
     expect(subject.slots.entries('sidebar.brand.name')).toHaveLength(1)
     expect(subject.slots.entries('conversation.hero.frame')).toHaveLength(1)
@@ -60,8 +62,8 @@ describe('official browser-brand plugin', () => {
   it('fills declarations before or after apply and removes every occupant on teardown', async () => {
     vi.stubEnv('DSH_CLIENT_BUILD_PROFILE', 'official')
     const before = await bench()
-    const fiber = before.ctx.plugin({ inject: [...inject], apply })
-    await fiber.await()
+    const fiber = before.ctx.use({ inject: [...inject], apply })
+    await fiber
     for (const hole of HOLES) expect(before.slots.entries(hole)).toHaveLength(1)
 
     before.disposeHoles?.()
@@ -74,7 +76,7 @@ describe('official browser-brand plugin', () => {
     for (const hole of HOLES) expect(before.slots.entries(hole)).toHaveLength(0)
 
     const after = await bench(false)
-    await after.ctx.plugin({ inject: [...inject], apply }).await()
+    await after.ctx.use({ inject: [...inject], apply })
     for (const hole of HOLES) expect(after.slots.entries(hole)).toHaveLength(0)
     after.declareHoles()
     await Promise.resolve()
@@ -84,16 +86,16 @@ describe('official browser-brand plugin', () => {
   it('applies the same Muse mark to a build using the alternate profile', async () => {
     vi.stubEnv('DSH_CLIENT_BUILD_PROFILE', 'official')
     const subject = await bench()
-    await subject.ctx.plugin({ inject: [...inject], apply }).await()
+    await subject.ctx.use({ inject: [...inject], apply })
     expect(subject.slots.entries(HERO_HOLE)).toHaveLength(1)
   })
 
   it('registers the whale as a self-contained frame layer alongside the new hero mark', async () => {
     vi.stubEnv('DSH_CLIENT_BUILD_PROFILE', 'official')
     const subject = await bench()
-    const fiber = subject.ctx.plugin({ inject: [...inject], apply })
+    const fiber = subject.ctx.use({ inject: [...inject], apply })
     try {
-      await fiber.await()
+      await fiber
       const [entry] = subject.slots.entries('conversation.hero.frame')
       expect(entry?.options.id).toBe('pixel-whale')
       expect(entry?.inject).toBeUndefined()
@@ -103,8 +105,8 @@ describe('official browser-brand plugin', () => {
     }
   })
 
-  it('renders the official name independently from both requested mark sizes', () => {
-    const name = render(<OfficialBrandName />)
+  it('renders the localized community name independently from both requested mark sizes', () => {
+    const name = render(<OfficialBrandName t={makeTranslate(en)} />)
     expect(name.container.textContent).toBe('Muse Harness')
     name.unmount()
 

@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-muse-code",
-  "version": "0.3.1",
+  "version": "0.4.1-alpha.2",
   "description": "Muse Code companion panel for Muse Harness",
   "type": "module",
   "main": "lib/index.js",
@@ -17,6 +17,9 @@
     "@deepseek-ai/schemastery": "workspace:~"
   },
   "devDependencies": {
+    "@deepseek-ai/cordis": "workspace:~",
+    "@deepseek-ai/dsh-client-ui-conversation": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-sidebar-right": "workspace:*",
     "@tailwindcss/cli": "^4.3.5",
     "@ui-sdk/core": "0.1.0-beta.13",
     "@ui-sdk/react": "0.1.0-beta.13",

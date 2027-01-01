@@ -15,6 +15,8 @@ Muse Harness 是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepsee
 
 本项目由社区维护，与 Meta 和 DeepSeek 官方没有隶属关系。仅在信任的工作区运行智能体，执行、上传或共享文件前请审阅权限请求。[安全说明](SAFETY.zh.md)
 
+**上游版本**　[DSH v0.4.1-alpha.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.2) 是预发布版，支持在侧栏编辑并保存 UTF-8 文件、展开长草稿和删除会话。删除会话时也会清理关联的子代理、侧边对话和定时任务。升级前建议备份 `~/.muse-harness`。
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="muse/images/dark.png">
   <img src="muse/images/home.png" alt="天蓝色 Muse Harness 主界面，初始预算 10 美元，默认模型 Muse Ember 1.1，Max 推理">
@@ -104,4 +106,4 @@ pnpm muse web --port 0
 | 并发预算和账本 | [流式请求拦截与 SQLite 事务](packages/muse/budget) |
 | 独立应用 | [桌面](apps/desktop) · [Web](apps/web) · [CLI](apps/cli) |
 
-基于 DeepSeek Harness [5cbf6b8](https://github.com/deepseek-ai/deepseek-harness/commit/5cbf6b8d614020bb10f4c1343b0f26c61a40767f) 和 dsh-muse-code [7f31e0d](https://github.com/FelixJiashengFu/dsh-muse-code/commit/7f31e0da597a792c1e49554b15274b6785e7901f) 开发。保留 [MIT 许可](LICENSE)、[Muse Code 许可](packages/muse/code/LICENSE)、[第三方声明](THIRD_PARTY_NOTICES.md) 与 [Liquid Glass 许可](packages/muse/code/vendor/liquid-glass/LICENSE)。内部兼容包名沿用上游作用域，本项目不向该作用域发布 npm 包。
+基于 DeepSeek Harness [v0.4.1-alpha.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.2) 和 dsh-muse-code [7f31e0d](https://github.com/FelixJiashengFu/dsh-muse-code/commit/7f31e0da597a792c1e49554b15274b6785e7901f) 开发。保留 [MIT 许可](LICENSE)、[Muse Code 许可](packages/muse/code/LICENSE)、[第三方声明](THIRD_PARTY_NOTICES.md) 与 [Liquid Glass 许可](packages/muse/code/vendor/liquid-glass/LICENSE)。内部兼容包名沿用上游作用域，本项目不向该作用域发布 npm 包。

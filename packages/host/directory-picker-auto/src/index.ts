@@ -1,13 +1,7 @@
 /**
- * Adaptive directory picker, Host face. The plugin resolves the host's
- * situation once at boot (remote-authority trust, bind host, SSH launch,
- * display session, chooser binary), mounts the matching backend as an
- * ordinary Loader entry in the in-memory root tree, and advertises the
- * resolved kind to every rendered page. Its browser face
- * (`exports["./client"]`, discovered through the package.json `dsh.client`
- * declaration) reads that advertisement and fills the workspace directory
- * flows with the matching surface Factory; both picking surfaces are always
- * registered in the browser independently of this plugin.
+ * Chooses and mounts the directory picker backend once at boot. Advertise the same choice to every
+ * rendered page so the browser invokes the mounted provider.
+ * @see [How the choice is made](../README.md#how-the-choice-is-made)
  * @module @deepseek-ai/dsh-host-directory-picker-auto
  */
 
@@ -82,7 +76,7 @@ export async function apply(ctx: Context): Promise<void> {
     try {
       const entry = ctx.loader.resolve(id)
       if (entry.fiber === undefined) throw new Error(`directory-picker-auto: failed to load ${name}`)
-      await entry.fiber.await()
+      await entry.fiber
     } catch (cause) {
       // Setup owns the entries it created until it returns the disposer: leaving
       // the backend mounted would make a retry collide with its own

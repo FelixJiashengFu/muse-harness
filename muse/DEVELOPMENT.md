@@ -27,7 +27,7 @@ node muse/verify-cli.mjs
 
 脚本创建一次性用户目录、回环地址上的 Responses 服务和模拟 Muse CLI。检查初次密钥输入、模型及推理档、工具清单、标题与主请求分别记账、原生 MSP 设置、并发预算、前端暂停、精确调整、刷新保留、取消与确认无上限，以及五种宽度。设置 `MUSE_CHROMIUM` 可以指定测试浏览器，`MUSE_SCREENSHOTS` 指向截图输出目录。脚本使用合成数据，不读取用户的登录文件。
 
-默认不启用桌面产品使用统计。桌面应用使用独立的 `muse-harness` 命令和 URI scheme，不替换原版的 `dsh`。把 `MUSE_HARNESS_ONBOARDING` 设为 `deepseek` 可保留原生 DeepSeek 账号的首次登录窗口。该窗口只管理 DeepSeek 凭据。
+桌面和 Web 的产品使用统计默认关闭。桌面应用使用独立的 `muse-harness` 命令和 URI scheme，不替换原版的 `dsh`。把 `MUSE_HARNESS_ONBOARDING` 设为 `deepseek` 可保留原生 DeepSeek 账号的首次登录窗口。该窗口只管理 DeepSeek 凭据。
 
 命令行检查还会发送 ACP 编辑器消息、调用 TypeScript SDK 的两种 profile、验证命令行预算跨进程生效，并用损坏账本确认请求会被拦截。设置 `MUSE_TEST_PYTHON` 为已安装 SDK 依赖的 Python 解释器绝对路径，可以同时验证 Python SDK。设置 `MUSE_CLI` 为 macOS 或 Linux 包内的可执行启动器，可以验证下载包中的命令行与 ACP。
 
@@ -54,4 +54,4 @@ Mac 构建使用 Swift 6.4.2。GitHub 先完整编译辅助程序，打包阶段
 
 ## 跟踪上游
 
-首次导入对应 `deepseek-ai/deepseek-harness@5cbf6b8d614020bb10f4c1343b0f26c61a40767f`。上游源代码更新时，在单独的分支上检出上一次固定版本及目标版本，审阅两者之间的差异，再以 `git diff --binary OLD NEW` 生成补丁。将上游 `.github/workflows/` 的修改映射到本仓库的 `.github/upstream-workflows/`。在上游合并测试通过后更新固定提交和该文档。优先检查 provider 配置、费用事件、客户端槽位、运行时产物和第三方许可。
+当前基线为 [DSH v0.4.1-alpha.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.2)，对应上游标签 `dsh-v0.4.1-alpha.2`。上游源代码更新时，在单独的分支上检出上一次固定版本及目标版本，审阅两者之间的差异，再以 `git diff --binary OLD NEW` 生成补丁。将上游 `.github/workflows/` 的修改映射到本仓库的 `.github/upstream-workflows/`。在上游合并测试通过后更新固定提交和该文档。优先检查 provider 配置、费用事件、客户端槽位、运行时产物和第三方许可。

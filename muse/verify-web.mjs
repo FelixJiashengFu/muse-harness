@@ -29,7 +29,10 @@ const mock = createServer(async (req, res) => {
   assert.equal(req.url, '/v1/responses')
   const body = JSON.parse(raw)
   // Do not log credentials, prompts or the launch URL.
-  requests.push({ model: body.model, effort: body.reasoning?.effort, tools: body.tools?.map((f) => f.name) })
+  const tools = body.tools?.map((f) => f.name)
+  const sdk = JSON.stringify([body.instructions, body.input])
+  const bindings = Array.from(sdk.matchAll(/tools\.(\w+): \(args: /g), (match) => match[1])
+  requests.push({ model: body.model, effort: body.reasoning?.effort, tools, bindings })
   const text = body.tools?.length
     ? '演示项目包含一份 README。可以从项目说明开始，再决定需要补充的测试。'
     : '了解演示项目'
@@ -195,9 +198,10 @@ try {
   }
   const money = p.locator('[data-muse-budget]').first()
   const dialog = p.locator('.mh-budget[open]')
+  const capInput = (scope) => scope.getByRole('textbox', { name: '上限（美元）', exact: true })
   const set = async (value) => {
     await money.click()
-    await dialog.locator('input').fill(value)
+    await capInput(dialog).fill(value)
     await dialog.getByRole('button', { name: '保存上限' }).click()
     await dialog.getByText('已保存').waitFor()
     await p.keyboard.press('Escape')
@@ -221,11 +225,12 @@ try {
     assert.equal(existsSync(join(documents, 'deepseek-harness')), false)
     // Open the fixture through the real chooser, as on hosts without an XDG Documents folder.
     await click('添加工作区')
-    const picker = p.getByRole('dialog', { name: '选择工作区目录' })
+    const picker = p.getByRole('dialog', { name: '选择文件夹' })
     await picker.getByRole('button', { name: '编辑路径' }).click()
     const path = picker.getByRole('textbox', { name: '编辑路径' })
     await path.fill(project)
     await path.press('Enter')
+    await picker.getByRole('button', { name: '编辑路径' }).waitFor()
     await picker.getByRole('button', { name: '打开', exact: true }).click()
     await picker.waitFor({ state: 'hidden' })
     await visible('demo')
@@ -242,9 +247,9 @@ try {
     await p.getByText('设置', { exact: true }).last().click({ timeout: 3500 })
     await p.getByText('花费上限', { exact: true }).filter({ visible: true }).first().click({ timeout: 3500 })
     const inline = p.locator('.mh-settings')
-    await inline.locator('input').waitFor({ timeout: 3500 })
+    await capInput(inline).waitFor({ timeout: 3500 })
     await shot('settings')
-    await inline.locator('input').fill('15.67')
+    await capInput(inline).fill('15.67')
     await inline.locator('button[type=submit]').click()
     await p.keyboard.press('Escape')
     await eventually(async () => (await money.innerText()) === '$15.67', 'settings cap', 4000)
@@ -267,6 +272,7 @@ try {
     const main = requests.find((r) => r.tools?.length)
     assert.equal(main.model, 'muse-ember-1.1')
     assert.equal(main.effort, 'max')
+    assert.ok(main.tools.includes('run_code'), 'Agent mode must expose run_code')
     for (const tool of [
       'bash',
       'read',
@@ -277,8 +283,8 @@ try {
       'muse_read',
       'muse_status',
     ])
-      assert.ok(main.tools.includes(tool), tool + ' missing')
-    console.log('Ember max and ' + main.tools.length + ' tools verified on the Responses request')
+      assert.ok(main.bindings.includes(tool), 'Missing run_code binding for ' + tool)
+    console.log('Ember Max and ' + main.bindings.length + ' run_code bindings verified on the Responses request')
     assert.equal(ledger.snapshot().spentUsd, 0.000417)
     assert.equal(ledger.snapshot().calls, 2)
     await click('Muse')
@@ -301,13 +307,18 @@ try {
     await set('0')
     const count = requests.length
     await submit('测试预算暂停。')
-    await p
-      .getByText(/MUSE_BUDGET/)
-      .first()
-      .waitFor()
+    const refusal = p.getByRole('status').filter({ hasText: '本地预算已拦截这次请求' })
+    await refusal.getByText('本地预算已拦截这次请求，请在「花费上限」中检查额度和模型费率').waitFor()
+    await refusal.getByRole('button', { name: '详情' }).click()
+    await refusal.getByText('MUSE_BUDGET', { exact: true }).waitFor()
+    await refusal.getByText(/已达到 Muse Harness 花费上限/).waitFor()
+    await shot('paused')
     assert.equal(requests.length, count)
     console.log('Zero-dollar pause intercepted further calls')
     await set('27.45')
+    await submit('测试恢复预算。')
+    await eventually(() => requests.length > count && ledger.snapshot().active === 0, 'request after resume')
+    await p.getByText(/演示项目包含一份/).nth(1).waitFor()
     await p.reload()
     await money.waitFor()
     await eventually(async () => (await money.innerText()) === '$27.45', 'cap after refresh')

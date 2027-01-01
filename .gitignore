@@ -63,3 +63,4 @@ native/system/test/bin/
 /.muse-harness/
 *.sqlite-journal
 muse-spend.sqlite*
+/review-*.html

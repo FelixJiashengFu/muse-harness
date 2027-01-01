@@ -1,20 +1,12 @@
 /**
- * Viewer-local plugin that shows the owner's local images a visible Session's messages reference.
- *
- * The page renders such an image as `<img src=".../api/file?path=...">`, the owner's authenticated file
- * route. The Relay serves no such route, so on a viewer page that load fails and the image falls back to
- * its alt text. This plugin replaces each such source, before its load can fail, with a transparent
- * placeholder, reads the bytes through the owner's `liveshareViewer/image` call, and sets the image to an
- * object URL of them. A refused read restores the original source, so the image shows the page's own
- * failure state.
- *
- * The client face mounts this plugin only on a viewer page; the owner's own page keeps its file route.
- *
+ * Replaces owner-local image URLs on viewer pages with authorized object URLs. Restore the original source
+ * on refusal so the page retains its normal failure state.
+ * @see [Understand the implementation](../../README.md#understand-the-implementation)
  * @module @deepseek-ai/dsh-experimental-liveshare/src/client/viewer-images
  */
 
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
+import type {} from '@deepseek-ai/dsh-client-connection/client'
 import { VIEWER_IMAGE_ENDPOINT, type ViewerAssetBody, type ViewerImageRequest } from '../viewer-channel.ts'
 
 export const name = 'liveshare-viewer-images'
@@ -217,7 +209,7 @@ export function installViewerImages(host: ViewerImageHost, read: ViewerImageRead
  * @param ctx - Viewer page context carrying the Connection.
  */
 export function apply(ctx: ClientContext): void {
-  const connection = ctx.get('connection') as ConnectionHandle
+  const connection = ctx.connection
   const read: ViewerImageRead = async (path, signal) => {
     const payload: ViewerImageRequest = { path }
     const result = await connection.rpc.call('/api', VIEWER_IMAGE_ENDPOINT, payload, signal)
