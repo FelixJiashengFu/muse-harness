@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
   <a href="muse/DEVELOPMENT.md">Build &amp; test</a> · <a href="UPSTREAM.md">Upstream</a>
 </p>
 
+<p align="center"><a href="https://github.com/FelixJiashengFu/muse-harness#start-of-content" title="Open the repository and select Star at the top right"><img src=".github/star.svg" width="192" height="36" alt="Star on GitHub · muse-harness"></a></p>
+
 **默认使用 Muse Ember 1.1 最高推理档 Max。** 主对话和 Muse Code 侧栏共用 10 美元初始预算，可在设置或输入框旁调整上限。
 
 Muse Harness is an independent community distribution of [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Start a conversation with **Muse Ember 1.1 at Max**. Use the built-in [Muse Code](https://github.com/FelixJiashengFu/dsh-muse-code) side panel alongside the main conversation. The desktop, browser and terminal clients retain multiple providers, sessions, file editing, the terminal, approvals, skills, MCP, plugins, automation, subagents and browser tools.

@@ -9,6 +9,8 @@
   <a href="muse/DEVELOPMENT.md">构建与测试</a> · <a href="UPSTREAM.zh.md">上游说明</a>
 </p>
 
+<p align="center"><a href="https://github.com/FelixJiashengFu/muse-harness#start-of-content" title="打开仓库后，点击右上角的 Star"><img src=".github/star-zh.svg" width="182" height="36" alt="在 GitHub 点星 · muse-harness"></a></p>
+
 Muse Harness 是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的独立社区发行版。新对话默认使用 **Muse Ember 1.1**，推理档位为 **Max**。项目保留上游的多模型、多会话、终端、文件编辑、审批、技能、MCP、插件、自动化、子智能体和浏览器工具，并内置了 [Muse Code](https://github.com/FelixJiashengFu/dsh-muse-code) 侧栏。
 
 本项目由社区维护，与 Meta 和 DeepSeek 官方没有隶属关系。仅在信任的工作区运行智能体，执行、上传或共享文件前请审阅权限请求。[安全说明](SAFETY.zh.md)
