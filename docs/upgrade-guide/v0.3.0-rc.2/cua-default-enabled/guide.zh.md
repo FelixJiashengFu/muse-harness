@@ -9,6 +9,8 @@ description: "自动电脑操作在 macOS 和 Windows 上默认开启，未设�
 
 ## 变更
 
+> 本页说明上游 DeepSeek Harness 的变更。Muse Harness 默认关闭自动电脑操作，已有配置中的明确选择优先。
+
 内置插件 `ui-cua` 的 `enabled` 默认值改为 `true`，插件在 macOS 和 Windows 上加载。补丁文件没有写明 `ui-cua.enabled` 的配置，启动后会加载原生提供方、窗口预览，以及 `cua` 或 `cua_run_code` 工具；此前这些默认关闭。显式设置的值仍然生效，应用授权和系统输入限制不变。
 
 ## 迁移

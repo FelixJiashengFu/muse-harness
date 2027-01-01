@@ -37,7 +37,7 @@ If you installed only the `dsh` npm CLI, run `dsh web` in a terminal first, foll
 <a id="connect-your-mcp-client"></a>
 ## Connect your MCP client
 
-By default, `DSH_CUA_CONSENT` is `elicit`. The MCP client asks for permission to access an app and asks separately the first time the agent requests control of the system mouse or keyboard. For unattended runs such as `claude -p`, use `allow` only if you want DSH to **automatically approve both kinds of requests** for this connection.
+By default, `DSH_CUA_CONSENT` is `elicit`. The MCP client asks for permission to access an app. Muse Harness blocks requests for control of the system mouse or keyboard by default. If the provider permits them, the client asks separately on the first such request. For unattended runs such as `claude -p`, use `allow` only if you want DSH to **automatically approve both kinds of requests** for this connection.
 
 ### Claude Code
 

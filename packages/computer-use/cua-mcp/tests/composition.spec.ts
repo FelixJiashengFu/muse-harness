@@ -51,6 +51,7 @@ interface SetupOptions {
   granted?: boolean
   /** Mount the CUA provider row; false composes a Host without Computer Use. */
   provider?: boolean
+  blockSystemInput?: boolean
   /** Hold the fixture desktop's cancellation acknowledgements back this long, as a native operation that is slow to stop does. */
   cancellationAcknowledgementMs?: number
   /** How long the program runtime waits for a cancelled program to yield before it stops the process. */
@@ -183,6 +184,7 @@ async function setup(options: SetupOptions = {}) {
     ...name === 'attachments' ? { config: { dshHome: directory } } : {},
     ...name === 'cua' ? { config: {
       screenshotTarget: { longEdge: 1, maxBytes: 100_000 },
+      ...options.blockSystemInput === undefined ? {} : { blockSystemInput: options.blockSystemInput },
       allowedApps: options.granted === false ? [] : [{ id: 'a'.repeat(64), name: 'Fixture', executablePath: '/fixture/app' }],
       ...options.stopGraceMs === undefined ? {} : { standaloneRunCode: { runtime: { stopGraceMs: options.stopGraceMs } } },
     } } : {},
@@ -639,16 +641,25 @@ describe('Computer Use MCP composition', () => {
   const systemClick = 'var app = await cua.getApp("test.fixture"); var win = await app.getWindow("7"); '
     + 'await win.getAccessibilityTree(); await win.click("0", { useSystemInput: true })'
 
+  it.each(['elicit', 'allow'] as const)('blocks system input by default even with %s application consent', async (consent) => {
+    const { run, native, elicitations } = await setup({ consent })
+    const result = await run(systemClick)
+    expect(result.isError).toBe(true)
+    expect(texts(result).join('')).toContain('useSystemInput: not accepted')
+    expect(elicitations).toHaveLength(0)
+    expect(native.calls.map(call => call.method)).not.toContain('click')
+  })
+
   it('explains the missing approval form to a URL-only client without sending system input', async () => {
-    const { run, native } = await setup({ consent: 'elicit', elicit: 'url-only' })
+    const { run, native } = await setup({ consent: 'elicit', elicit: 'url-only', blockSystemInput: false })
     const result = await run(systemClick)
     expect(result.isError).toBe(true)
     expect(texts(result).join('')).toContain('Use a client that can display approval forms.')
     expect(native.calls.map(call => call.method)).not.toContain('click')
   })
 
-  it.each(['elicit', 'allow'] as const)('handles explicit system input under %s with the default provider policy', async (consent) => {
-    const { run, native, elicitations } = await setup({ consent, elicit: async () => ({ action: 'decline' }) })
+  it.each(['elicit', 'allow'] as const)('handles explicit system input under %s after the provider opts in', async (consent) => {
+    const { run, native, elicitations } = await setup({ consent, blockSystemInput: false, elicit: async () => ({ action: 'decline' }) })
     const result = await run(systemClick)
     const clicks = native.calls.filter(call => call.method === 'click')
     if (consent === 'elicit') {

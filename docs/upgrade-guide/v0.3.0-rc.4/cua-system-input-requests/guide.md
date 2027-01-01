@@ -9,6 +9,8 @@ English | [中文](guide.zh.md)
 
 ## Change
 
+> This guide describes upstream DeepSeek Harness. Muse Harness still blocks system input requests by default. Explicit profile settings take precedence.
+
 On macOS and Windows, profiles that omit `blockSystemInput` previously blocked system input requests. They now expose `useSystemInput` to the model. Explicit settings still apply. By default, the first request in a session requires approval. A native provider configured with `requireSystemInputApproval: false` skips that prompt.
 
 The `cua-mcp` profile has no permission page. Its default `elicit` mode sends system input requests to the MCP client. With `DSH_CUA_CONSENT=allow`, DSH now automatically approves system mouse and keyboard control as well as application access.

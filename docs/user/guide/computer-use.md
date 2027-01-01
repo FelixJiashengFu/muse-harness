@@ -18,7 +18,7 @@ To expose computer use to external apps such as Claude Code, Cursor, or VS Code,
 <a id="enable-computer-use"></a>
 ## Turn computer use on or off
 
-Computer use is on by default. To turn it on or off, open **Plugins** in the sidebar and use the **Computer use** switch under **Built-in plugin settings**.
+Muse Harness leaves computer use off by default. Open **Plugins → Built-in → Computer use** in the sidebar and use the switch on the detail page. A saved profile choice takes precedence.
 
 ![The Computer use switch under Built-in plugin settings](computer-use-enable.png)
 
@@ -52,7 +52,7 @@ On the **Computer use** plugin page, **Preferences** lets you adjust three switc
 
 - **Show live previews** (on by default in Desktop) — shows live window previews of controlled apps inside DSH.
 - **Show operation animations** (on by default) — draws a border and virtual pointer on operated windows. Turn it off if a task needs precise timing, rapid input, or lower overhead.
-- **Allow requests to use the system mouse and keyboard** (on by default). The agent tries to click and type in the background. If an app requires direct control of your mouse or keyboard, the agent asks for your approval for the current session. Turn this off to block these requests.
+- **Allow requests to use the system mouse and keyboard** (off by default). The agent tries to click and type in the background. If an app requires direct control of your mouse or keyboard, the agent asks for your approval for the current session. Turn this off to block these requests.
 
 <a id="building-from-source-permissions-and-security"></a>
 ## Building from source: permissions and security
@@ -82,7 +82,7 @@ If Smart App Control blocks the locally compiled helper, you have three options:
 #### Use the signed Desktop helper
 
 1. Install the Windows x64 DSH Desktop app and locate `dsh-cua-windows.exe` under `resources\app.asar.unpacked` in the installation directory. Leave it in place alongside its runtime files.
-2. Open `$DSH_HOME/profiles/<profile>/cordis.patch.yml` (`DSH_HOME` defaults to `~/.dsh`). Replace `<profile>` with the profile where you enabled computer use, such as `desktop` or `web`.
+2. Open `$MUSE_HARNESS_HOME/profiles/<profile>/cordis.patch.yml` (the default home is `~/.muse-harness`). Replace `<profile>` with the profile where you enabled computer use, such as `desktop` or `web`.
 3. Set `helperPath` to the executable's absolute path. If you already have a `cua-windows` entry, add only `helperPath` to its `config` and keep the other settings. Otherwise, add this entry with your actual path:
 
    ```yaml

@@ -110,7 +110,7 @@ claude mcp add-json dsh_cua '{"type":"stdio","command":"/absolute/path/to/dsh","
 | `consent` | `elicit` | `elicit` 将应用访问和系统鼠标、键盘控制请求转交 MCP 客户端确认。`allow` 自动批准本次连接中的这两类请求。 |
 | `workspace` | Harness home 下的 `cua-mcp/workspace` | 连接的 Agent 工作所在的绝对目录。程序在其中启动，它也是程序的 `workspace-write` 根。启动时在目录不存在时创建它；路径为相对路径或目录无法创建时，在 stderr 报告并以退出码 1 结束。 |
 
-patch 还以 `screenshotTarget: { longEdge: 2048, maxBytes: 2097152 }` 挂载该 Host 的原生提供方（macOS 上是 `cua-mcp-provider` 行，原生 Windows 上是 `cua-mcp-provider-windows` 行），因为这里没有模型路由来选择请求图片。`cua-mcp` 预设只加载 [`tool-cua`](../tool-cua/README.zh.md)，为连接的 Agent 提供 `cua_run_code`。两个提供方都默认允许请求系统输入。要在 `allow` 模式下也禁止这类请求，请在 profile 的补丁中为对应的提供方设置 `blockSystemInput: true`。补丁会替换整个 `config`，请保留 `agentPreset`、`screenshotTarget` 和已有的自定义设置。`sandbox-policy` 行的 `workspaceRoot` 与 `workspace` 解析为同一目录；程序的根是其 Agent 的工作目录，因此该字段只作用于没有 Session 的调用。
+patch 还以 `screenshotTarget: { longEdge: 2048, maxBytes: 2097152 }` 挂载该 Host 的原生提供方（macOS 上是 `cua-mcp-provider` 行，原生 Windows 上是 `cua-mcp-provider-windows` 行），因为这里没有模型路由来选择请求图片。`cua-mcp` 预设只加载 [`tool-cua`](../tool-cua/README.zh.md)，为连接的 Agent 提供 `cua_run_code`。两个提供方都默认禁止系统输入请求，在 `allow` 模式下也一样。profile 补丁中对应提供方的 `blockSystemInput` 字段控制这一设置。补丁会替换整个 `config`，请保留 `agentPreset`、`screenshotTarget` 和已有的自定义设置。`sandbox-policy` 行的 `workspaceRoot` 与 `workspace` 解析为同一目录；程序的根是其 Agent 的工作目录，因此该字段只作用于没有 Session 的调用。
 
 -----
 
@@ -150,7 +150,7 @@ patch 还以 `screenshotTarget: { longEdge: 2048, maxBytes: 2097152 }` 挂载该
 
 #### Token 影响
 
-每次调用 `cua_get_api_reference` 都会返回完整的 API 参考。macOS 上默认约有 18,800 个字符，按每 4 个字符一个 token 估算约为 4,700 个 token。禁止系统输入请求后，参考文本约有 16,700 个字符。截图是提供方 `screenshotTarget` 尺寸的内联图片。客户端会限制工具输出；文档给出的 Codex 配置把 `cua_run_code` 的预算提高到 25,000 token。客户端同样限制工具描述和服务器说明：Claude Code 2.1.309 对二者都只转发前 4,096 个字符并追加 `… [truncated]`；DSH 的 `dsh-mcp-client` 原样转发 20,000 个字符的描述。`cua_run_code` 的描述和服务器说明各自都在 4,096 个字符以内。较长的 API 参考通过工具结果传递。
+每次调用 `cua_get_api_reference` 都会返回完整的 API 参考。macOS 上允许系统输入请求时约有 18,800 个字符，按每 4 个字符一个 token 估算约为 4,700 个 token。按默认设置禁止系统输入请求时，参考文本约有 16,700 个字符。截图是提供方 `screenshotTarget` 尺寸的内联图片。客户端会限制工具输出；文档给出的 Codex 配置把 `cua_run_code` 的预算提高到 25,000 token。客户端同样限制工具描述和服务器说明：Claude Code 2.1.309 对二者都只转发前 4,096 个字符并追加 `… [truncated]`；DSH 的 `dsh-mcp-client` 原样转发 20,000 个字符的描述。`cua_run_code` 的描述和服务器说明各自都在 4,096 个字符以内。较长的 API 参考通过工具结果传递。
 
 #### KV Cache 影响
 

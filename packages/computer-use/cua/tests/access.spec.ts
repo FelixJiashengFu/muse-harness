@@ -602,7 +602,7 @@ it('reports preview and animation preferences as applicable only while a plugin 
   expect([preview.mock.calls.length, animations.mock.calls.length, input.mock.calls.length]).toEqual([1, 1, 1])
 })
 
-it.each([[{}, 1], [{ enabled: false }, 0], [{ enabled: true }, 1]] as const)('with config %j applies %i runtime row that injects cuaEnabled', async (config, applied) => {
+it.each([[{}, 0], [{ blockPreview: true }, 0], [{ enabled: false }, 0], [{ enabled: true }, 1]] as const)('with config %j applies %i runtime row that injects cuaEnabled', async (config, applied) => {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   const entry = ctx.use(Cua, config)
@@ -615,6 +615,17 @@ it.each([[{}, 1], [{ enabled: false }, 0], [{ enabled: true }, 1]] as const)('wi
   entry.ctx.emit('loader/volatile-update', [['enabled']])
   await setImmediate()
   expect(apply).toHaveBeenCalledTimes(applied)
+})
+
+it.each([
+  [{ enabled: true }, true],
+  [{ enabled: true, blockSystemInput: false }, false],
+  [{ enabled: true, blockSystemInput: true }, true],
+] as const)('preserves the system input preference independently of plugin activation (%j)', async (config, blocked) => {
+  const ctx = new Context()
+  onTestFinished(() => ctx.fiber.dispose())
+  await ctx.use(Cua, config)
+  expect(ctx.cuaInputPreference.blocked.get()).toBe(blocked)
 })
 
 it('reports PTC persistence configuration and rejects dynamic enablement when non-persistent', async () => {

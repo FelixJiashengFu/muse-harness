@@ -206,8 +206,8 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
   await expect.poll(() => panel.getAttribute('aria-busy')).toBe('false')
   await compareOrRefreshGolden(expected, await captureStableAria(page, '[data-cua-settings]', scaffold.workspaceCwd), webSnapshotMode())
   const systemInput = panel.getByRole('switch', { name: 'Allow requests to use the system mouse and keyboard', exact: true })
-  expect(await systemInput.getAttribute('aria-checked')).toBe('true')
-  for (const allowed of [false, true]) {
+  expect(await systemInput.getAttribute('aria-checked')).toBe('false')
+  for (const allowed of [true, false, true]) {
     await systemInput.click()
     await expect.poll(() => systemInput.getAttribute('aria-checked')).toBe(String(allowed))
     expect(scaffold.ctx.cuaAccess.systemInputConfiguration()).toEqual({ blocked: !allowed, writable: true })

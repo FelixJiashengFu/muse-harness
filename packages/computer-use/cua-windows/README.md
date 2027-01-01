@@ -103,7 +103,7 @@ To test interruptions, [set `simulateUserInput: true`](../cua/README.md#simulate
 4. For window-directed `mouseMove`, `dispatched: true` means the helper located the recipient and called `PostMessage`. Only a successful post updates the saved pointer position. Observe the result before continuing. On a changed window, stale snapshot, timeout, or cancellation, do not blindly repeat input or switch to another window.
 5. Respect denial and revocation. After a reconnect, select the application again to obtain a fresh handle.
 
-In the Computer Use plugin details, **Allow requests to use the system mouse and keyboard** is on by default. The [profile’s system input policy](../cua/README.md#permission-controls) governs explicit requests. Background window messages remain available when the switch is off.
+In the Computer Use plugin details, **Allow requests to use the system mouse and keyboard** is off by default. The [profile’s system input policy](../cua/README.md#permission-controls) governs explicit requests. Background window messages remain available when the switch is off.
 
 `useSystemInput` selects the route for one `mouseMove`, `toggleMouse` (`down`), `click`, `drag`, `pressKey`, or `sendKeyEvent`. Omitted or false posts window messages to the selected window without changing foreground. True uses the system keyboard and mouse queue and requires the intended foreground window. Absolute mouse moves, button presses, clicks and drags also check which window receives the pointer.
 

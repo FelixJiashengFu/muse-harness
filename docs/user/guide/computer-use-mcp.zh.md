@@ -37,7 +37,7 @@ Claude Code、Cursor、VS Code 等应用可以借助 DeepSeek Harness（DSH）�
 <a id="connect-your-mcp-client"></a>
 ## 接入 MCP 客户端
 
-`DSH_CUA_CONSENT` 默认为 `elicit`。MCP 客户端会询问你是否允许访问应用。智能体首次请求控制系统鼠标或键盘时，客户端会单独询问你。无人值守运行（如 `claude -p`）时，仅在愿意让 DSH **自动批准本次连接中的这两类请求**时使用 `allow`。
+`DSH_CUA_CONSENT` 默认为 `elicit`。MCP 客户端会询问你是否允许访问应用。Muse Harness 默认禁止请求控制系统鼠标或键盘。若提供方允许此类请求，客户端会在首次请求时单独询问你。无人值守运行（如 `claude -p`）时，仅在愿意让 DSH **自动批准本次连接中的这两类请求**时使用 `allow`。
 
 ### Claude Code
 

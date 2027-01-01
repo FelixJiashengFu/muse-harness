@@ -326,10 +326,7 @@ export interface LaunchOptions {
   /** Enable the real Open In rows with deterministic launch-environment facts. */
   openInAppEnvironment?: LaunchEnvironmentSnapshot
   /**
-   * Keep native computer use at its shipped default. The shipped default
-   * enables it on macOS and Windows, so ordinary scenarios pin the `ui-cua`
-   * switch off as a deployment default, which a scenario's own settings write
-   * still overrides.
+   * Use the bundle's Computer Use preference without an extra fixture override.
    */
   computerUse?: true
   /** Keep the first-prompt title provider for plugin settings scenarios that issue no model calls. */
@@ -718,9 +715,7 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
     // Open In scenario supplies launch facts that suppress every native probe.
     { id: 'open-in-app', disabled: options.openInAppEnvironment === undefined },
     { id: 'ui-open-in-app', disabled: options.openInAppEnvironment === undefined },
-    // Native computer use is on by default on macOS and Windows, where it adds
-    // the `cua` or `cua_run_code` tools and a system-prompt section; pin it off
-    // so shipped catalogs and goldens stay platform-independent.
+    // Keep the replay tool catalog platform-independent even with a custom profile.
     ...options.computerUse === true ? [] : [{ id: 'ui-cua', config: { enabled: false } }],
     // Ordinary scenarios exclude the card skills, so their requests omit two catalog entries that shipped Standard requests carry.
     ...['action-cards', 'client-ui-action-cards', 'creation-recommendations', 'client-ui-creation-recommendations',

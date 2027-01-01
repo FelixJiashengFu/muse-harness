@@ -36,7 +36,7 @@ export { CuaAccess } from './access.ts'
 export type { CuaCompanionLauncher, CuaOperationInput, CuaOperationPrepareEvent, CuaOperationSubmitEvent, CuaStartupCapabilities } from './types.ts'
 export type { CuaProgramExtension, CuaPrograms, CuaTools } from './tool-registration.ts'
 
-const DEFAULT_BLOCK_SYSTEM_INPUT = false
+const DEFAULT_BLOCK_SYSTEM_INPUT = true
 
 /** Native executable and per-operation resource bounds. */
 export interface CuaConfig {
@@ -678,7 +678,7 @@ export interface Config {
 }
 /** Expose the switches through the standard profile configuration form. */
 export const Config = Schema.object({
-  enabled: Schema.boolean().default(true).volatile(),
+  enabled: Schema.boolean().default(false).volatile(),
   blockSystemInput: Schema.boolean().default(DEFAULT_BLOCK_SYSTEM_INPUT).volatile(),
   blockPreview: Schema.boolean().default(false).volatile(),
   blockAnimations: Schema.boolean().default(false).volatile(),

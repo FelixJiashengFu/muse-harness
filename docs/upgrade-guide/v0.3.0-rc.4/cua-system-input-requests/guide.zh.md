@@ -9,6 +9,8 @@ description: "自动电脑操作现在默认允许请求使用系统鼠标和键
 
 ## 变更
 
+> 本页说明上游 DeepSeek Harness 的变更。Muse Harness 默认禁止系统输入请求，已有配置中的明确选择优先。
+
 在 macOS 和 Windows 上，未设置 `blockSystemInput` 的 profile 过去会禁止请求系统输入，现在会向模型提供 `useSystemInput` 选项。已设置的值仍然有效。默认情况下，每次会话首次请求系统输入时都需要用户授权。原生提供方设置了 `requireSystemInputApproval: false` 时会跳过这次确认。
 
 `cua-mcp` 没有权限设置页面。默认的 `elicit` 模式会把系统输入请求转交 MCP 客户端确认。设置了 `DSH_CUA_CONSENT=allow` 时，DSH 现在会自动批准应用访问和系统鼠标、键盘控制请求。

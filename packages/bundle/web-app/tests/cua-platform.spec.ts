@@ -48,13 +48,22 @@ it('boots the Web Computer Use rows after an explicit skip and enables the next 
     ...entry, name: `cordis:${entry.id}`, disabled: Boolean(interpolate({ process: { platform: 'darwin' } }, entry.disabled)),
     ...entry.group ? { config: (entry.config as EntryOptions[]).map(select) } : {},
   })
+  const defaults = patch[0]!.insert.map(select)
+  await ctx.loader.root.update(defaults)
+  await ctx.loader.await()
+  expect([...ctx.loader.entries()].some(entry => entry.options.id === 'cua-macos')).toBe(false)
+  expect(ctx.get('computerUse')).toBeUndefined()
+  expect(ctx.cuaInputPreference.blocked.get()).toBe(true)
+  expect(locate).not.toHaveBeenCalled()
+  const optedIn = defaults.map(row => row.id === 'ui-cua' ? { ...row, config: { enabled: true } } : row)
   for (const variant of ['skipped', 'dev'] as const) {
     await writeFile(join(prepared, 'selection.json'), JSON.stringify(variant === 'skipped' ? { variant } : { variant, generation }))
-    await ctx.loader.root.update(patch[0]!.insert.map(select))
+    await ctx.loader.root.update(optedIn)
     await ctx.loader.await()
     const issues = vi.fn()
     await auditStartupEntries(ctx, 'web', issues)
     expect(issues).not.toHaveBeenCalled()
+    expect(ctx.cuaInputPreference.blocked.get()).toBe(true)
     expect(ctx.computerUse.providerName !== undefined).toBe(variant === 'dev')
     expect(ctx.get('cuaAccess') !== undefined).toBe(variant === 'dev')
     await ctx.loader.root.update([])

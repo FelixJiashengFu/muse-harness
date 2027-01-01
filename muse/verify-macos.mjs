@@ -46,12 +46,19 @@ async function checkSwitch(phase) {
     ])
     page.setDefaultTimeout(45000)
     await navigation(page).getByRole('button', { name: '插件', exact: true }).click()
-    const card = page.locator('[data-plugin-group="basic"] [data-plugin-item="ui-cua"]').first()
-    const toggle = card.getByRole('switch', { name: '启用自动电脑操作', exact: true })
+    const plugins = page.locator('[data-plugin-panel]')
+    const card = plugins.locator('[data-mine-group="builtin"] [data-plugin-item="ui-cua"]')
+    await card.getByRole('button', { name: '自动电脑操作', exact: true }).click()
+    const detail = plugins.locator('[data-plugin-item-detail="ui-cua"]')
+    const toggle = detail.getByRole('switch', { name: '启用自动电脑操作', exact: true })
     const checked = on => toggle.and(page.locator('[aria-checked="' + String(on) + '"]'))
-    const error = card.getByRole('alert')
+    const error = detail.getByRole('alert')
     await checked(phase === 'disable').waitFor()
     if (phase === 'confirm') return
+    if (phase === 'disable') {
+      const input = detail.getByRole('switch', { name: '允许请求使用系统鼠标和键盘', exact: true })
+      await input.and(page.locator('[aria-checked="false"]')).waitFor()
+    }
     await toggle.click()
     await checked(phase === 'enable').or(error).first().waitFor()
     assert.equal(await error.count(), 0, 'Computer Use preference did not save')

@@ -103,7 +103,7 @@ inputGap:
 4. 向窗口投递 `mouseMove` 时，`dispatched: true` 表示 helper 已找到接收窗口并调用 `PostMessage`。只有投递成功才更新记录的鼠标位置。继续操作前先观察结果。窗口变化、快照过期、超时或取消后，不要盲目重放输入，也不要自动切换目标窗口。
 5. 用户拒绝或撤销授权后，应停止访问该应用。重新连接后需要重新选择应用以取得新句柄。
 
-自动电脑操作插件详情页的「允许请求使用系统鼠标和键盘」默认开启。模型可以按[当前 profile 的授权策略](../cua/README.zh.md#permission-controls)请求系统输入。关闭后仍可使用后台窗口消息。
+自动电脑操作插件详情页的「允许请求使用系统鼠标和键盘」默认关闭。模型可以按[当前 profile 的授权策略](../cua/README.zh.md#permission-controls)请求系统输入。关闭后仍可使用后台窗口消息。
 
 `useSystemInput` 为一次 `mouseMove`、`toggleMouse`（`down`）、`click`、`drag`、`pressKey` 或 `sendKeyEvent` 选择投递方式。省略或传 false 通过窗口消息投递给所选窗口，不改变前台。传 true 使用系统键盘和鼠标队列，要求目标窗口位于前台。绝对移动、按下鼠标键、点击和拖动还会检查指针命中的窗口。
 
